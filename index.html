@@ -359,6 +359,86 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+
+/* Dayline reference-layout refresh: vertical Plan + accessible task trays */
+:root{--good:#9be0a8;--accent:#9be0a8}
+.nav button.active{background:#9be0a8;color:#102016;box-shadow:none}
+.plan-summary{justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.plan-summary span{font-size:12px}
+.plan-summary b{color:var(--text);font-size:13px}
+.plan-vertical-shell{padding:12px 11px 15px}
+.plan-vertical{position:relative;width:100%;min-height:360px;cursor:crosshair;touch-action:pan-y}
+.plan-hour-line{position:absolute;left:53px;right:0;height:1px;background:#ffffff19;pointer-events:none}
+.plan-hour-label{position:absolute;left:0;width:45px;transform:translateY(-50%);font-size:10px;color:var(--muted);pointer-events:none}
+.plan-task-block{
+ position:absolute;left:61px;right:2px;border-left:5px solid;border-radius:10px;
+ padding:8px 11px;background:#ffffff12;overflow:hidden;display:flex;flex-direction:column;
+ justify-content:center;gap:3px;z-index:2;min-height:27px;box-shadow:0 2px 8px #0002;
+ touch-action:none;user-select:none;cursor:grab
+}
+.plan-task-block:active{cursor:grabbing}
+.plan-task-block strong{font-size:13px;line-height:1.15;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-task-block small{font-size:10px;color:#e0e8e4;line-height:1.15;white-space:nowrap}
+.plan-task-block .plan-task-meta{font-size:9px;color:#d2dcd7b8}
+.plan-task-block .resize-handle{position:absolute;left:0;right:0;height:12px;z-index:3;touch-action:none}
+.plan-task-block .resize-handle.top{top:0;cursor:ns-resize}
+.plan-task-block .resize-handle.bottom{bottom:0;cursor:ns-resize}
+.plan-task-block .resize-handle:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:30px;height:2px;top:5px;border-radius:2px;background:#ffffff70}
+.plan-drop-ghost{position:absolute;left:61px;right:2px;border:1px dashed #b6e8be;background:#9be0a822;border-radius:9px;pointer-events:none;z-index:4}
+.plan-empty-hint{position:absolute;left:63px;right:5px;top:12px;color:var(--muted);font-size:11px;pointer-events:none}
+.taskpool{margin-top:14px}
+.pool-drawer,.plan-pool,.review-pool{
+ background:#202729;border:1px solid #394446;border-radius:16px;padding:11px 12px;
+ box-shadow:0 8px 24px #0002
+}
+.pool-head{margin-bottom:8px}
+.pool-hint{margin:-2px 0 9px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.task-chip{flex:1 1 125px;max-width:220px;min-width:112px}
+.task-chip .place-chip{gap:8px}
+.task-chip .dot{width:10px;height:10px;flex:0 0 10px}
+.plan-pool{position:sticky;bottom:calc(7px + var(--safe-bottom));z-index:6}
+.plan-pool .chips,.review-pool .chips{max-height:155px;overflow:auto;overscroll-behavior:contain}
+.review-pool{margin-top:12px}
+.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.review-stats span{background:#202729;border:1px solid #394446;border-radius:12px;padding:10px 5px;text-align:center;font-size:10px}
+.review-stats b{display:block;font-size:17px;color:var(--text);margin-top:3px}
+.review-timeline-shell{padding:13px 11px}
+.review-title-row .section-title{font-size:15px}
+.timeline-key{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:55px;margin:4px 0 8px}
+.timeline-key span{padding:8px 4px;border:1px solid #3a4545;border-radius:9px;background:#252e2e;color:var(--text);font-size:10px;font-weight:700}
+.timeline-key span:last-child{background:#2b4035;border-color:#45634f}
+.planned-block,.actual-block{border-radius:10px}
+.planned-block{background:#ffffff0c;padding:7px 8px}
+.planned-block strong{font-size:11px}
+.actual-block{padding:7px 9px;background:#ffffff12}
+.actual-block strong{font-size:12px}
+.actual-block small{font-size:10px}
+.actual-drop-ghost{position:absolute;left:calc(50% + 3px);right:0;border:1px dashed #b6e8be;background:#9be0a822;border-radius:9px;pointer-events:none;z-index:5}
+.review-footer{position:sticky;bottom:calc(7px + var(--safe-bottom));z-index:6;background:#202729;border:1px solid #394446;border-radius:15px;padding:9px;margin-top:12px}
+.upload-button{background:#9be0a8!important;color:#102016!important;border-color:#9be0a8!important}
+@media(max-width:520px){
+ .app{padding-left:11px;padding-right:11px}
+ .topline{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .plan-vertical{min-height:320px}
+ .plan-task-block{left:57px;right:1px;padding:6px 9px}
+ .plan-hour-line{left:49px}
+ .plan-hour-label{width:42px;font-size:9px}
+ .plan-task-block strong{font-size:12px}
+ .plan-pool .chips,.review-pool .chips{flex-wrap:nowrap;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+ .plan-pool .task-chip,.review-pool .task-chip{flex:0 0 138px;min-width:138px}
+ .plan-pool .pool-hint,.review-pool .pool-hint{font-size:10px}
+ .review-stats span{padding:8px 3px;font-size:9px}
+ .review-stats b{font-size:16px}
+ .planned-block{left:56px;width:calc(50% - 60px);padding:4px}
+ .planned-actions{flex-wrap:wrap}
+ .planned-actions button{font-size:8px}
+ .actual-block{left:calc(50% + 3px);right:0;padding:4px 6px}
+ .hour-line{left:50px}
+ .hour-label{width:42px}
+ .review-footer{bottom:calc(5px + var(--safe-bottom))}
+}
+
 </style>
 </head>
 <body class="view-plan">
@@ -383,28 +463,30 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
   </div>
 
   <section class="plan-only">
-    <div class="summary"><span>Planned <b id="allocated">0m</b></span><span>Open <b id="openTime">0m</b></span></div>
-    <div class="timeline-shell">
-      <div class="timeline-head">
-        <span class="section-title">Today at a glance</span>
-        <span class="subtle">Tap to edit · drag to move</span>
-      </div>
-      <div class="split-plan" aria-label="Planned timeline split into two halves">
-        <div class="plan-half"><div id="planTrackA" class="plan-lane" aria-label="First half of planned timeline"></div><div class="half-ruler"><span id="planStart"></span><span id="planMidA"></span></div></div>
-        <div class="plan-half"><div id="planTrackB" class="plan-lane" aria-label="Second half of planned timeline"></div><div class="half-ruler"><span id="planMidB"></span><span id="planEnd"></span></div></div>
-      </div>
-      <div class="plan-summaryline"><span id="scheduledCount">0 tasks planned</span><span>5-min adjustments</span></div>
+    <div class="summary plan-summary">
+      <span>Planned <b id="allocated">0m</b></span>
+      <span>Open <b id="openTime">0m</b></span>
+      <span><b id="scheduledCount">0 tasks</b></span>
     </div>
-
-    <div class="taskpool">
-      <div class="pool-head">
-        <span class="section-title">Tasks</span>
-        <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> New task</button>
+    <div class="timeline-shell plan-vertical-shell">
+      <div class="timeline-head">
+        <span class="section-title">Planned timeline</span>
+        <span class="subtle">Drag to move · resize edges · 5-min steps</span>
       </div>
-      <div class="subtle" style="margin:-3px 0 9px">Tap to place in the next free slot, or drag onto the timeline. Scheduled tasks are hidden here.</div>
+      <div id="planVertical" class="plan-vertical" aria-label="Daily planned timeline">
+        <div id="planHourMarks"></div>
+        <div id="planBlocks"></div>
+        <div id="planEmptyNote" class="plan-empty-hint">Tap an open time to add a task.</div>
+      </div>
+    </div>
+    <div class="taskpool plan-pool">
+      <div class="pool-head">
+        <span class="section-title">Unassigned Tasks</span>
+        <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> Add Task</button>
+      </div>
+      <div class="subtle pool-hint">Drag a task into any free time slot, or tap to place it.</div>
       <div id="poolList" class="chips"></div>
     </div>
-
     <details class="details-row">
       <summary>Weekday templates</summary>
       <div class="template-controls">
@@ -438,6 +520,15 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
           <div id="timelineEmptyNote" class="timeline-empty-note">Nothing recorded yet.</div>
         </div>
       </div>
+    </div>
+
+    <div class="taskpool review-pool">
+      <div class="pool-head">
+        <span class="section-title">Task Pool <span class="subtle">(Unassigned)</span></span>
+        <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> Add Task</button>
+      </div>
+      <div class="subtle pool-hint">Drag onto the Actual column, or tap to record now.</div>
+      <div id="poolListReview" class="chips"></div>
     </div>
 
     <details class="review-details">
@@ -480,6 +571,7 @@ const DEFAULT_CATS=[
  {id:'college',name:'College',color:'#1769AA'},
  {id:'study',name:'Study',color:'#087F8C'},
  {id:'skill',name:'Skill Development',color:'#26834A'},
+ {id:'essentials',name:'Daily Essentials',color:'#65977C'},
  {id:'seva',name:'Seva',color:'#D18A00'},
  {id:'prajalpa',name:'Prajalpa',color:'#C65383'},
  {id:'rest',name:'Rest',color:'#59636D'},
@@ -487,7 +579,7 @@ const DEFAULT_CATS=[
 ];
 const LEGACY_CATEGORY_IDS={spiritual:'sadhana',academic:'college',project:'skill',personal:'prajalpa',wasted:'wasted'};
 const WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const PX_PER_MIN=1.35;
+const PX_PER_MIN=1.15;
 let db=loadDB(),dateKey=localDate(new Date()),view='plan',drag=null,poolDrag=null,suppressSegmentClickUntil=0,suppressChipClickUntil=0;
 let modalMode=null,modalId=null,modalExtra={};
 
@@ -538,7 +630,7 @@ function dayActual(){
   db.actuals[dateKey].items=db.actuals[dateKey].items||[];
   return db.actuals[dateKey];
 }
-function cat(id){return db.categories.find(c=>c.id===id)||db.categories[0]}
+function cat(id){return db.categories.find(c=>c.id===id)||db.categories.find(c=>c.id==='study')||db.categories[0]}
 function setStatus(message,type=''){const el=document.getElementById('status');el.textContent=message;el.className='status '+type}
 function setView(next){view=next;document.body.className='view-'+next;document.getElementById('navPlan').classList.toggle('active',next==='plan');document.getElementById('navReview').classList.toggle('active',next==='review');render()}
 function shiftDate(delta){const d=parseDate(dateKey);d.setDate(d.getDate()+delta);dateKey=localDate(d);render()}
@@ -566,48 +658,59 @@ function render(){
 }
 function renderPlan(){
   const p=dayPlan(),start=minutes(p.wake),end=minutes(p.bed),span=end-start;
-  const midpoint=start+Math.round(span/2/5)*5,lanes=[
-    {el:document.getElementById('planTrackA'),start,end:midpoint},
-    {el:document.getElementById('planTrackB'),start:midpoint,end}
-  ];
+  const timeline=document.getElementById('planVertical'),marks=document.getElementById('planHourMarks'),blocks=document.getElementById('planBlocks');
+  timeline.style.height=Math.max(300,span*PX_PER_MIN)+'px';marks.innerHTML='';blocks.innerHTML='';
+  const firstHour=Math.ceil(start/60)*60;
+  for(let m=firstHour;m<=end;m+=60){
+    const top=(m-start)*PX_PER_MIN,label=document.createElement('div'),line=document.createElement('div');
+    label.className='plan-hour-label';label.style.top=top+'px';label.textContent=fmt(timeStr(m));
+    line.className='plan-hour-line';line.style.top=top+'px';marks.append(label,line);
+  }
   const items=[...p.items].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  lanes.forEach(lane=>{lane.el.innerHTML='';lane.el.dataset.start=lane.start;lane.el.dataset.end=lane.end});
-  items.forEach(t=>lanes.forEach(lane=>{
-    const s=Math.max(minutes(t.start),lane.start),e=Math.min(minutes(t.end),lane.end);if(e<=s)return;
-    const laneSpan=lane.end-lane.start,seg=document.createElement('div');
-    seg.className='segment';seg.style.left=((s-lane.start)/laneSpan*100)+'%';seg.style.width=((e-s)/laneSpan*100)+'%';seg.style.background=cat(t.category).color;
-    seg.title=`${t.name} · ${fmt(t.start)}–${fmt(t.end)}`;seg.setAttribute('role','button');seg.setAttribute('aria-label',`${t.name}, ${fmt(t.start)} to ${fmt(t.end)}. Tap to edit.`);
-    seg.innerHTML=`<span class="segname">${escapeHtml(t.name)}</span><span class="segtime">${fmt(timeStr(s))} – ${fmt(timeStr(e))}</span><i class="handle left" aria-hidden="true"></i><i class="handle right" aria-hidden="true"></i>`;
-    seg.addEventListener('pointerdown',ev=>beginPlanDrag(ev,t.id));
-    seg.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
-    lane.el.appendChild(seg);
-  }));
-  document.getElementById('planStart').textContent=fmt(p.wake);
-  document.getElementById('planMidA').textContent=fmt(timeStr(midpoint));
-  document.getElementById('planMidB').textContent=fmt(timeStr(midpoint));
-  document.getElementById('planEnd').textContent=fmt(p.bed);
+  items.forEach(t=>{
+    const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
+    block.className='plan-task-block';block.style.top=((a-start)*PX_PER_MIN)+'px';
+    block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'35';block.style.borderLeftColor=c.color;
+    block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
+    block.addEventListener('pointerdown',ev=>beginPlanDrag(ev,t.id));
+    block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
+    blocks.appendChild(block);
+  });
   const allocated=items.reduce((n,t)=>n+duration(t.start,t.end),0);
   document.getElementById('allocated').textContent=fmtDuration(allocated);
   document.getElementById('openTime').textContent=fmtDuration(Math.max(0,span-allocated));
   document.getElementById('scheduledCount').textContent=`${items.length} ${items.length===1?'task':'tasks'} planned`;
+  document.getElementById('planEmptyNote').style.display=items.length?'none':'block';
+  timeline.onclick=ev=>{
+    if(ev.target.closest('.plan-task-block'))return;
+    const rect=timeline.getBoundingClientRect(),offset=Math.max(0,Math.min(span,ev.clientY-rect.top));
+    const chosen=Math.max(start,Math.min(end-5,Math.round((start+offset/PX_PER_MIN)/5)*5));
+    openTask(null,chosen);
+  };
   renderTaskChips();
 }
 function renderTaskChips(){
-  const pool=document.getElementById('poolList'),scheduled=new Set(dayPlan().items.map(t=>t.libraryId).filter(Boolean));
+  const scheduled=new Set(dayPlan().items.map(t=>t.libraryId).filter(Boolean));
   const available=db.tasks.filter(t=>!scheduled.has(t.id));
-  if(!available.length){pool.innerHTML='<div class="empty-pool">All tasks are on today’s timeline.</div>';return}
-  pool.innerHTML=available.map(t=>{
-    const c=cat(t.category),d=Math.max(5,Number(t.duration)||30),w=Math.min(230,Math.max(88,54+d*.9));
-    return `<div class="task-chip" style="--chip-width:${w}px">
-      <button class="place-chip" data-task-id="${t.id}" title="Place ${escapeHtml(t.name)} on the timeline">
-        <i class="dot" style="background:${c.color}"></i><span class="chip-copy"><strong>${escapeHtml(t.name)}</strong><small>${d} min</small></span>
-      </button>
-      <button class="chip-edit" onclick="openPoolTask('${t.id}')" aria-label="Edit ${escapeHtml(t.name)}">···</button>
-    </div>`;
-  }).join('');
-  pool.querySelectorAll('.place-chip').forEach(chip=>{
-    chip.addEventListener('pointerdown',ev=>beginPoolDrag(ev,chip.dataset.taskId));
-    chip.addEventListener('click',ev=>{if(Date.now()<suppressChipClickUntil){ev.preventDefault();return}placeTask(chip.dataset.taskId)});
+  ['poolList','poolListReview'].forEach(poolId=>{
+    const pool=document.getElementById(poolId);if(!pool)return;
+    if(!available.length){pool.innerHTML='<div class="empty-pool">No unassigned tasks.</div>';return}
+    pool.innerHTML=available.map(t=>{
+      const c=cat(t.category),d=Math.max(5,Number(t.duration)||30);
+      return `<div class="task-chip">
+        <button class="place-chip" data-task-id="${t.id}" title="Place ${escapeHtml(t.name)} on the timeline">
+          <i class="dot" style="background:${c.color}"></i><span class="chip-copy"><strong>${escapeHtml(t.name)}</strong><small>${fmtDuration(d)}</small></span>
+        </button>
+        <button class="chip-edit" onclick="openPoolTask('${t.id}')" aria-label="Edit ${escapeHtml(t.name)}">···</button>
+      </div>`;
+    }).join('');
+    pool.querySelectorAll('.place-chip').forEach(chip=>{
+      chip.addEventListener('pointerdown',ev=>beginPoolDrag(ev,chip.dataset.taskId));
+      chip.addEventListener('click',ev=>{
+        if(Date.now()<suppressChipClickUntil){ev.preventDefault();return}
+        if(view==='review')placeActualTask(chip.dataset.taskId);else placeTask(chip.dataset.taskId);
+      });
+    });
   });
 }
 function beginPoolDrag(ev,id){
@@ -619,25 +722,39 @@ function beginPoolDrag(ev,id){
   document.addEventListener('pointercancel',endPoolDrag,{once:true});
 }
 function poolDropStart(ev){
-  const track=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.plan-lane');
-  if(!track)return null;
-  const lib=db.tasks.find(t=>t.id===poolDrag.id),p=dayPlan();if(!lib)return null;
-  const d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5),rect=track.getBoundingClientRect(),laneStart=Number(track.dataset.start),laneSpan=Number(track.dataset.end)-laneStart;
-  let start=laneStart+((ev.clientX-rect.left)/rect.width)*laneSpan;
-  start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round(start/5)*5));
-  const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
-  if(!validNoOverlap(candidate,p.items))return null;
-  return {start,d,track,laneStart,laneSpan};
+  const target=document.elementFromPoint(ev.clientX,ev.clientY);
+  const lib=db.tasks.find(t=>t.id===poolDrag?.id);if(!target||!lib)return null;
+  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
+  const plan=target.closest('#planVertical');
+  if(plan){
+    const rect=plan.getBoundingClientRect(),offset=Math.max(0,Math.min(rect.height,ev.clientY-rect.top));
+    const start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round((minutes(p.wake)+offset/PX_PER_MIN)/5)*5));
+    const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
+    if(!validRange(candidate.start,candidate.end,p.wake,p.bed)||!validNoOverlap(candidate,p.items))return null;
+    return {kind:'plan',start,d,timeline:plan};
+  }
+  if(view==='review'){
+    const review=target.closest('#actualTimeline');if(!review)return null;
+    const rect=review.getBoundingClientRect();
+    if(ev.clientX<rect.left+rect.width*.5)return null;
+    const offset=Math.max(0,Math.min(rect.height,ev.clientY-rect.top));
+    const start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round((minutes(p.wake)+offset/PX_PER_MIN)/5)*5));
+    const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
+    if(!validRange(candidate.start,candidate.end,p.wake,p.bed)||dayActual().items.some(x=>minutes(candidate.start)<minutes(x.end)&&minutes(candidate.end)>minutes(x.start)))return null;
+    return {kind:'actual',start,d,timeline:review};
+  }
+  return null;
 }
 function updatePoolDrop(ev){
-  const drop=poolDropStart(ev);clearPoolDrop();
-  if(!drop)return null;
-  const track=drop.track;track.classList.add('drop-target');let ghost=track.querySelector('.drop-ghost');
-  if(!ghost){ghost=document.createElement('i');ghost.className='drop-ghost';track.appendChild(ghost)}
-  ghost.style.left=((drop.start-drop.laneStart)/drop.laneSpan*100)+'%';ghost.style.width=(drop.d/drop.laneSpan*100)+'%';
-  return drop.start;
+  const drop=poolDropStart(ev);clearPoolDrop();if(!drop)return null;
+  const ghost=document.createElement('i');
+  ghost.className=drop.kind==='actual'?'actual-drop-ghost':'plan-drop-ghost';
+  ghost.style.top=((drop.start-minutes(dayPlan().wake))*PX_PER_MIN)+'px';
+  ghost.style.height=Math.max(18,drop.d*PX_PER_MIN)+'px';
+  drop.timeline.appendChild(ghost);
+  return drop;
 }
-function clearPoolDrop(){document.querySelectorAll('.plan-lane').forEach(track=>{track.classList.remove('drop-target');track.querySelector('.drop-ghost')?.remove()})}
+function clearPoolDrop(){document.querySelectorAll('.plan-drop-ghost,.actual-drop-ghost').forEach(el=>el.remove())}
 function movePoolDrag(ev){
   if(!poolDrag||ev.pointerId!==poolDrag.pointerId)return;
   if(!poolDrag.active&&Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)<7)return;
@@ -646,42 +763,44 @@ function movePoolDrag(ev){
 function endPoolDrag(ev){
   document.removeEventListener('pointermove',movePoolDrag);document.removeEventListener('pointercancel',endPoolDrag);
   if(!poolDrag||ev.pointerId!==poolDrag.pointerId){poolDrag=null;clearPoolDrop();return}
-  const moving=poolDrag.active,start=moving?updatePoolDrop(ev):null,id=poolDrag.id;
+  const moving=poolDrag.active,drop=moving?updatePoolDrop(ev):null,id=poolDrag.id;
   poolDrag.chip.closest('.task-chip')?.classList.remove('is-dragging');clearPoolDrop();poolDrag=null;
-  if(moving){suppressChipClickUntil=Date.now()+400;if(start===null){setStatus('Drop on an open part of the timeline.','error');return}scheduleTaskAt(id,start)}
+  if(moving){
+    suppressChipClickUntil=Date.now()+400;
+    if(!drop){setStatus('Drop into an open time slot.','error');return}
+    if(drop.kind==='plan')scheduleTaskAt(id,drop.start);else placeActualTaskAt(id,drop.start);
+  }
 }
 function beginPlanDrag(ev,id){
   if(ev.button!==undefined&&ev.button!==0)return;
   const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
   ev.preventDefault();
-  const edge=ev.target.classList.contains('handle')?(ev.target.classList.contains('left')?'left':'right'):'move';
-  const lane=ev.currentTarget.closest('.plan-lane');
-  drag={id,edge,x:ev.clientX,start:minutes(t.start),end:minutes(t.end),width:lane.getBoundingClientRect().width,laneSpan:Number(lane.dataset.end)-Number(lane.dataset.start),moved:false};
+  const edge=ev.target.closest('.resize-handle');
+  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',y:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false};
   document.addEventListener('pointermove',movePlanDrag,{passive:false});
   document.addEventListener('pointerup',endPlanDrag,{once:true});
   document.addEventListener('pointercancel',endPlanDrag,{once:true});
 }
 function movePlanDrag(ev){
   if(!drag)return;
-  const dx=ev.clientX-drag.x;
-  if(Math.abs(dx)>3)drag.moved=true;
-  if(!drag.moved)return;
-  ev.preventDefault();
-  let delta=Math.round((dx/drag.width*drag.laneSpan)/5)*5,s=drag.start,e=drag.end;
-  if(drag.edge==='move'){s+=delta;e+=delta}
-  else if(drag.edge==='left')s=Math.min(e-5,s+delta);
-  else e=Math.max(s+5,e+delta);
+  const delta=Math.round(((ev.clientY-drag.y)/PX_PER_MIN)/5)*5;
+  if(Math.abs(delta)<5&&!drag.moved)return;
+  drag.moved=true;ev.preventDefault();
+  let start=drag.start,end=drag.end;
+  if(drag.edge==='move'){start+=delta;end+=delta}
+  else if(drag.edge==='top')start+=delta;
+  else end+=delta;
   const p=dayPlan(),min=minutes(p.wake),max=minutes(p.bed);
-  if(s<min){e+=min-s;s=min}if(e>max){s-=e-max;e=max}
-  s=Math.max(min,Math.round(s/5)*5);e=Math.min(max,Math.round(e/5)*5);
-  if(e<=s)return;
-  const t=p.items.find(x=>x.id===drag.id),oldS=t.start,oldE=t.end;t.start=timeStr(s);t.end=timeStr(e);
-  if(!validNoOverlap(t,p.items)){t.start=oldS;t.end=oldE}
-  else renderPlan();
+  if(drag.edge==='move'){if(start<min){end+=min-start;start=min}if(end>max){start-=end-max;end=max}}
+  start=Math.max(min,Math.round(start/5)*5);end=Math.min(max,Math.round(end/5)*5);
+  if(end<=start)return;
+  const t=p.items.find(x=>x.id===drag.id);if(!t)return;
+  const oldStart=t.start,oldEnd=t.end;t.start=timeStr(start);t.end=timeStr(end);
+  if(!validNoOverlap(t,p.items)){t.start=oldStart;t.end=oldEnd;return}
+  renderPlan();
 }
 function endPlanDrag(){
-  document.removeEventListener('pointermove',movePlanDrag);
-  document.removeEventListener('pointercancel',endPlanDrag);
+  document.removeEventListener('pointermove',movePlanDrag);document.removeEventListener('pointercancel',endPlanDrag);
   const moved=!!drag?.moved;
   if(moved){persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
   drag=null;
@@ -708,6 +827,22 @@ function placeTask(id){
   if(start===null){setStatus('No free slot left for this task.','error');return}
   p.items.push({id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(start),end:timeStr(start+d),completed:null});
   persist();renderPlan();setStatus('Placed on the timeline.','ok');
+}
+function placeActualTask(id){
+  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
+  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
+  const start=nextFreeStart(minutes(p.wake),d,dayActual().items,minutes(p.bed));
+  if(start===null){setStatus('No free slot left for this activity.','error');return}
+  placeActualTaskAt(id,start);
+}
+function placeActualTaskAt(id,start){
+  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
+  const p=dayPlan(),actual=dayActual(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
+  const a=Math.round(start/5)*5,b=a+d;
+  const next={id:uid(),name:lib.name,category:lib.category,start:timeStr(a),end:timeStr(b)};
+  if(!validRange(next.start,next.end,p.wake,p.bed)||actual.items.some(x=>minutes(next.start)<minutes(x.end)&&minutes(next.end)>minutes(x.start))){setStatus('That actual time is already occupied.','error');return}
+  actual.items.push(next);actual.items.sort((x,y)=>minutes(x.start)-minutes(y.start));
+  persist();renderReview();setStatus('Added to actual activities.','ok');
 }
 function scheduleTaskAt(id,start){
   const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
@@ -759,11 +894,11 @@ function showCustomDuration(){
 }
 
 /* Compact task editor */
-function openTask(id=null){
+function openTask(id=null,preferredStart=null){
   modalMode='task';modalId=id;
   const p=dayPlan(),scheduled=id?p.items.find(x=>x.id===id):null;
   if(id&&!scheduled)return;
-  const start=scheduled?minutes(scheduled.start):nextFreeStart(minutes(p.wake),30,p.items,minutes(p.bed));
+  const start=scheduled?minutes(scheduled.start):(preferredStart===null?nextFreeStart(minutes(p.wake),30,p.items,minutes(p.bed)):nextFreeStart(preferredStart,30,p.items,minutes(p.bed)));
   if(start===null){setStatus('No free time slot is available.','error');return}
   const t=scheduled||{name:'',category:db.categories[0].id,start:timeStr(start),end:timeStr(start+30)};
   modalExtra={scheduled:!!scheduled};
@@ -821,7 +956,7 @@ function updateActivityPreview(manual=false){
   document.getElementById('durationPreview').textContent=` · ${fmtDuration(duration(s,e))}`;
 }
 function openBreak(preferredStart=null){
-  openActivity(null,preferredStart,{name:'Break',category:'personal',duration:15});
+  openActivity(null,preferredStart,{name:'Break',category:'rest',duration:15});
 }
 function openPlannedActivity(id){
   const planned=dayPlan().items.find(t=>t.id===id);if(!planned)return;
@@ -868,6 +1003,7 @@ function saveModal(){
 function validRange(s,e,wake,bed){return !!s&&!!e&&minutes(e)>minutes(s)&&minutes(s)>=minutes(wake)&&minutes(e)<=minutes(bed)}
 function renderReview(){
   const p=dayPlan(),a=dayActual(),items=[...a.items].sort((x,y)=>minutes(x.start)-minutes(y.start));
+  renderTaskChips();
   const done=p.items.filter(t=>t.completed===true).length,incomplete=p.items.filter(t=>t.completed===false).length,total=p.items.length;
   document.getElementById('plannedCount').textContent=total;
   document.getElementById('doneCount').textContent=done;
