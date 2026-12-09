@@ -169,6 +169,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:11px;user-select:non
   --bad:#c99595;
   --blue:#c2d3cf;
   --radius:16px;
+  --safe-top:env(safe-area-inset-top, 0px);
   --safe-bottom:env(safe-area-inset-bottom, 0px);
 }
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -195,7 +196,7 @@ input,select{
 input:focus,select:focus,button:focus-visible{
   outline:2px solid #9ebbb3;outline-offset:2px
 }
-.app{width:min(680px,100%);margin:auto;padding:16px 15px calc(42px + var(--safe-bottom))}
+.app{width:min(680px,100%);margin:auto;padding:calc(16px + var(--safe-top)) 15px calc(42px + var(--safe-bottom))}
 header{margin-bottom:19px;min-height:42px}
 .brand{font-size:20px;letter-spacing:-.8px;font-weight:780}
 .brand span{color:#a9c0b8}
@@ -321,7 +322,7 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
 .modal-actions{margin-top:18px}
 .danger-link{min-height:38px}
 @media(max-width:520px){
-  .app{padding:13px 12px calc(32px + var(--safe-bottom))}
+  .app{padding:calc(13px + var(--safe-top)) 12px calc(32px + var(--safe-bottom))}
   header{margin-bottom:17px}
   .brand{font-size:19px}
   .topline{margin-bottom:16px}
@@ -957,6 +958,27 @@ function uploadDay(){
     .then(res=>{if(!res.ok)throw new Error(res.error||'The script rejected the upload.');setStatus(`Uploaded ${dateKey}.`,'ok')})
     .catch(err=>setStatus(`Upload failed: ${err.message}. Your local record is safe; retry when connected.`,'error'));
 }
+
+// Swipe horizontally through the main content to switch Plan / Review.
+// Ignore controls and timeline/drag surfaces so their own touch interactions stay intact.
+(function enableViewSwipe(){
+  let start=null;
+  const ignored='button,a,input,select,textarea,[contenteditable="true"],.modal,.modal-back,.timeline-shell,.review-timeline-shell,.plan-lane,.segment,.task-chip,.planned-block,.actual-block,[data-no-view-swipe]';
+  document.addEventListener('touchstart',ev=>{
+    if(ev.touches.length!==1||ev.target.closest(ignored)){start=null;return}
+    const t=ev.touches[0];
+    start={x:t.clientX,y:t.clientY};
+  },{passive:true});
+  document.addEventListener('touchend',ev=>{
+    if(!start||ev.changedTouches.length!==1){start=null;return}
+    const t=ev.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+    start=null;
+    if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.35)return;
+    if(view==='plan'&&dx<0)setView('review');
+    else if(view==='review'&&dx>0)setView('plan');
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{start=null},{passive:true});
+})();
 
 document.getElementById('endpoint').value=db.endpoint||'';
 render();
