@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171a1c">
 <title>Dayline</title>
+<link rel="icon" type="image/svg+xml" href="assets/dayline-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/dayline-logo.svg">
 <style>
 :root{
   color-scheme:dark;--bg:#101113;--panel:#17191c;--panel2:#202328;--line:#2b2f35;
@@ -23,7 +26,8 @@ input,select{width:100%;background:#141619;border:1px solid var(--line);border-r
 input[type=time]{padding:7px}
 .app{width:min(900px,100%);margin:auto;padding:15px 15px 50px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
-.brand{font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand img{width:34px;height:34px;display:block;border-radius:9px;flex:none}
 .brand span{color:#a8b5cf}
 .nav{display:flex;gap:5px}
 .nav button{background:transparent;color:var(--muted);border-color:transparent;padding:7px 12px}
@@ -360,7 +364,7 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
 <body class="view-plan">
 <div class="app">
   <header>
-    <div class="brand">day<span>line</span></div>
+    <div class="brand"><img src="assets/dayline-logo.svg" alt=""><strong>day<span>line</span></strong></div>
     <nav class="nav" aria-label="Main navigation">
       <button id="navPlan" class="active" onclick="setView('plan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h10"/></svg><span>Plan</span></button>
       <button id="navReview" onclick="setView('review')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7"/></svg><span>Review</span></button>
