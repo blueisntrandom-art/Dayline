@@ -439,6 +439,74 @@ details summary{padding:7px 0;font-size:12px;color:#aab4b1}
  .review-footer{bottom:calc(5px + var(--safe-bottom))}
 }
 
+
+/* High-contrast Dayline visual refresh */
+:root{
+ --bg:#0b1113;--panel:#141f21;--panel2:#1d2b2e;--line:#344649;
+ --text:#f4faf7;--muted:#b0c0bc;--soft:#849691;
+ --good:#9be7ad;--bad:#ff777d;--blue:#a9edb8
+}
+body{background:radial-gradient(ellipse at 50% -18%,#1d3935 0%,var(--bg) 56%);color:var(--text)}
+button{background:linear-gradient(145deg,#263638,#1b292b);border-color:#405356;color:#f3faf6}
+button.primary,.nav button.active{background:linear-gradient(135deg,#b5f2c0,#80d99b);border-color:#a7e9b6;color:#10241a;box-shadow:0 3px 14px #8be2a633}
+input,select{background:#172426;border-color:#405356;color:var(--text)}
+.timeline-shell,.review-timeline-shell{background:linear-gradient(145deg,#192729,#121d1f);border-color:#405356;box-shadow:0 8px 26px #0003}
+.plan-summary{background:linear-gradient(110deg,#203537,#172629);border-color:#48605c}
+.plan-summary b{color:#b8f2c2}
+.plan-task-block{filter:saturate(1.28);box-shadow:0 3px 12px #0005,0 0 0 1px #ffffff0c}
+.plan-task-block strong,.actual-block strong{color:#fff}
+.plan-task-block small,.actual-block small{color:#eff8f3}
+.plan-hour-line,.hour-line{background:#a8c5ba30}
+.plan-hour-label,.hour-label{color:#c1d0ca}
+.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 13px}
+.review-stats span{min-width:0;text-align:center;padding:11px 5px;background:linear-gradient(145deg,#203235,#172426);border:1px solid #405653;border-radius:14px;color:#c1d2cc;font-size:11px}
+.review-stats span:nth-child(1){border-bottom:3px solid #68b8f0}
+.review-stats span:nth-child(2){border-bottom:3px solid #8be4a2}
+.review-stats span:nth-child(3){border-bottom:3px solid #f3c56c}
+.review-stats span:nth-child(4){border-bottom:3px solid #b99af3}
+.review-stats b{display:block;color:#fff;font-size:19px;margin-top:4px}
+.review-timeline-shell{padding:14px 12px}
+.review-title-row .section-title{font-size:16px;color:#f4faf7}
+.timeline-key{gap:7px;margin:5px 0 9px}
+.timeline-key span{padding:9px 6px;border-radius:9px 9px 4px 4px;background:#203035;border:1px solid #405456;border-bottom:3px solid #65b4ed;color:#d9e9e2;font-size:11px;font-weight:800;letter-spacing:.04em}
+.timeline-key span:last-child{background:#203b2c;border-color:#456b50;border-bottom-color:#8fe5a5;color:#c9f6d2}
+.planned-block{border:1px solid #ffffff35;border-left:4px solid!important;background:#ffffff16;border-radius:9px;padding:6px 8px 28px;box-shadow:0 3px 12px #0004;filter:saturate(1.35)}
+.planned-block.is-done{background:#2e674544;border-color:#9ae5ad}
+.planned-block.is-not-done{opacity:.78;background:#58383c66}
+.planned-block strong{font-size:12px;color:#fff;line-height:1.2}
+.planned-block small{font-size:10px;color:#e5f0eb}
+.planned-actions{position:absolute;right:6px;bottom:5px;display:flex;gap:5px}
+.planned-actions button{width:23px;height:21px;padding:0;display:grid;place-items:center;border-radius:6px;font-size:13px;font-weight:800;background:#182528e8;border:1px solid #668079}
+.planned-actions .outcome-done.chosen{background:#8ee2a3;color:#10241a;border-color:#8ee2a3}
+.planned-actions .outcome-left.chosen{background:#f0b66a;color:#261b0c;border-color:#f0b66a}
+.actual-block{border:1px solid #ffffff35;border-left:4px solid!important;border-radius:9px;padding:6px 8px;background:#ffffff20!important;box-shadow:0 3px 12px #0004;filter:saturate(1.35)}
+.actual-block:active{transform:scale(.99)}
+.timeline-empty-note{color:#b9c9c3;font-size:12px;text-align:center;top:14px}
+.review-pool,.plan-pool{background:linear-gradient(145deg,#1d2d2f,#142123);border-color:#405653}
+.pool-hint{color:#aebfb8}
+.task-chip .place-chip{background:linear-gradient(145deg,#293b3e,#1b292c);border-color:#485c5e}
+.review-footer{display:block;position:sticky;bottom:calc(8px + var(--safe-bottom));padding:10px;background:#152326ed;border:1px solid #405653;border-radius:16px;z-index:8;backdrop-filter:blur(12px)}
+.review-footer .upload-button{width:100%;min-height:54px;font-size:15px;background:linear-gradient(135deg,#b8f4c2,#80d99b)!important;color:#10251a!important;box-shadow:0 5px 18px #8be2a633}
+.review-details{background:#172527;border-color:#405653}
+.review-details summary{color:#e2f0e9}
+.status.ok{color:#a8efb6}
+@media(max-width:520px){
+ .review-stats{gap:6px}
+ .review-stats span{padding:9px 3px;font-size:10px}
+ .review-stats b{font-size:17px}
+ .review-timeline-shell{padding:12px 9px}
+ .planned-block{padding:5px 6px 26px}
+ .planned-block strong{font-size:11px}
+ .planned-block small{font-size:9px}
+ .planned-actions{right:4px;bottom:4px}
+ .planned-actions button{width:21px;height:20px}
+ .actual-block{padding:5px 6px}
+ .actual-block strong{font-size:11px}
+ .actual-block small{font-size:9px}
+ .review-footer .upload-button{min-height:50px;font-size:14px}
+ .plan-task-block{box-shadow:0 3px 12px #0005,0 0 0 1px #ffffff12}
+}
+
 </style>
 </head>
 <body class="view-plan">
@@ -670,7 +738,7 @@ function renderPlan(){
   items.forEach(t=>{
     const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
     block.className='plan-task-block';block.style.top=((a-start)*PX_PER_MIN)+'px';
-    block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'35';block.style.borderLeftColor=c.color;
+    block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'52';block.style.borderLeftColor=c.color;
     block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
     block.addEventListener('pointerdown',ev=>beginPlanDrag(ev,t.id));
     block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
@@ -1028,13 +1096,15 @@ function renderVerticalTimeline(items,p,plannedItems){
     const s=minutes(t.start),e=minutes(t.end),c=cat(t.category),block=document.createElement('div');
     block.className=`planned-block${t.completed===true?' is-done':''}${t.completed===false?' is-not-done':''}`;
     block.style.top=((s-start)*PX_PER_MIN)+'px';block.style.height=Math.max(42,(e-s)*PX_PER_MIN)+'px';block.style.borderLeftColor=c.color;
-    block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><div class="planned-actions"><button class="${t.completed===true?'chosen':''}" onclick="setOutcome('${t.id}',true)">Done</button><button class="${t.completed===false?'chosen':''}" onclick="setOutcome('${t.id}',false)">Not done</button><button onclick="openPlannedActivity('${t.id}')">Edit</button></div>`;
+    block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><div class="planned-actions"><button class="outcome-done ${t.completed===true?'chosen':''}" title="Mark done" aria-label="Mark ${escapeHtml(t.name)} done" onclick="event.stopPropagation();setOutcome('${t.id}',true)">✓</button><button class="outcome-left ${t.completed===false?'chosen':''}" title="Mark not done" aria-label="Mark ${escapeHtml(t.name)} not done" onclick="event.stopPropagation();setOutcome('${t.id}',false)">×</button></div>`;
+    block.title='Tap to record what actually happened';
+    block.addEventListener('click',()=>openPlannedActivity('${t.id}'));
     blocks.appendChild(block);
   });
   items.forEach(a=>{
     const s=minutes(a.start),e=minutes(a.end),c=cat(a.category),block=document.createElement('button');
     block.type='button';block.className='actual-block';block.style.top=((s-start)*PX_PER_MIN)+'px';
-    block.style.height=Math.max(18,(e-s)*PX_PER_MIN)+'px';block.style.background=c.color+'25';block.style.borderLeftColor=c.color;
+    block.style.height=Math.max(18,(e-s)*PX_PER_MIN)+'px';block.style.background=c.color+'48';block.style.borderLeftColor=c.color;
     block.innerHTML=`<strong>${escapeHtml(a.name)}</strong><small>${fmt(a.start)} – ${fmt(a.end)} · ${escapeHtml(c.name)}</small>`;
     block.addEventListener('click',ev=>{ev.stopPropagation();openActivity(a.id)});
     blocks.appendChild(block);
