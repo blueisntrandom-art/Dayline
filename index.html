@@ -865,7 +865,7 @@ function deletePoolTask(id){
 function openPoolTask(id=null){
   modalMode='poolTask';modalId=id;
   const task=id?db.tasks.find(t=>t.id===id):null;if(id&&!task)return;
-  const t=task||{name:'',category:db.categories[0].id,duration:30};
+  const t=task||{name:'',category:(db.categories.find(c=>c.id==='essentials')||db.categories[0]).id,duration:30};
   const presetDurations=[30,60,90,120],selectedDuration=Math.max(5,Number(t.duration)||30),isCustom=!presetDurations.includes(selectedDuration);
   const cats=db.categories.map(c=>`<option value="${c.id}" ${t.category===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
   document.getElementById('modalTitle').textContent=task?'Edit task':'New task';
@@ -969,7 +969,7 @@ function deleteFromModal(){
   if(modalMode==='task'){
     if(modalExtra.scheduled){dayPlan().items=dayPlan().items.filter(t=>t.id!==modalId);persist();closeModal();renderPlan();setStatus('Task deleted from this day.','ok');return}
   }else if(modalMode==='poolTask'){
-    db.tasks=db.tasks.filter(t=>t.id!==modalId);persist();closeModal();renderPlan();setStatus('Task deleted.','ok');return
+    db.tasks=db.tasks.filter(t=>t.id!==modalId);persist();closeModal();render();setStatus('Task deleted.','ok');return
   }else if(modalMode==='activity'){dayActual().items=dayActual().items.filter(a=>a.id!==modalId);persist();closeModal();renderReview()}
   if(document.getElementById('modalBack').classList.contains('open'))closeModal();
 }
