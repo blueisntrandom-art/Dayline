@@ -301,11 +301,40 @@ function loadDB(){
       templates:normalizeCollection(base.templates),
       endpoint:base.endpoint||''
     };
+    processPastPlans(data,localDate(new Date()));
     if(saved)localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
     return data;
   }catch(e){
     return {categories:DEFAULT_CATS,tasks:[],plans:{},actuals:{},templates:{},endpoint:''};
   }
+}
+function processPastPlans(data,today){
+  // At app startup, archive every plan older than today:
+  // completed schedule entries are discarded; unfinished entries return to the reusable task pool.
+  let changed=false;
+  const poolIds=new Set((data.tasks||[]).map(t=>t.id));
+  for(const [day,plan] of Object.entries(data.plans||{})){
+    if(day>=today||!Array.isArray(plan?.items)||plan.items.length===0)continue;
+    for(const item of plan.items){
+      if(item.completed===true)continue;
+      let libraryTask=item.libraryId?data.tasks.find(t=>t.id===item.libraryId):null;
+      if(!libraryTask){
+        const id=item.libraryId||uid();
+        if(!poolIds.has(id)){
+          data.tasks.push({
+            id,
+            name:item.name,
+            category:item.category,
+            duration:Math.max(5,duration(item.start,item.end))
+          });
+          poolIds.add(id);
+        }
+      }
+    }
+    plan.items=[];
+    changed=true;
+  }
+  if(changed&&data!==undefined)localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
 }
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
 function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
