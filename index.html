@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>Dayline</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#101113;--panel:#17191c;--panel2:#202328;--line:#2b2f35;
+  --text:#f2f3f5;--muted:#9399a2;--soft:#6d747e;--good:#83b99a;--bad:#d78c8c;
+  --blue:#dce5f7;--radius:12px
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 11px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:var(--blue);color:#17191c;border-color:var(--blue);font-weight:700}
+button.ghost{background:transparent}
+button.small{font-size:12px;padding:6px 9px}
+input,select{width:100%;background:#141619;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+input[type=time]{padding:7px}
+.app{width:min(900px,100%);margin:auto;padding:15px 15px 50px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand span{color:#a8b5cf}
+.nav{display:flex;gap:5px}
+.nav button{background:transparent;color:var(--muted);border-color:transparent;padding:7px 12px}
+.nav button.active{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.topline{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date today" "wake bed";gap:8px 10px;margin:4px 0 15px;align-items:center}
+.date-row{grid-area:date;display:flex;align-items:center;min-width:0}
+.date-controls{display:flex;align-items:center;gap:7px;min-width:0}
+.date-title{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap}
+.date-title small{display:block;color:var(--muted);font-size:11px;font-weight:450;margin-top:3px}
+.date-controls button{padding:6px 9px}
+.today-control{grid-area:today;justify-self:end;white-space:nowrap}
+.settings{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;width:max-content;max-width:100%}
+.wake-control{grid-area:wake;justify-self:start}.bed-control{grid-area:bed;justify-self:end}
+.settings input{width:91px;font-size:12px;padding:6px}
+.view-review .settings{display:none}
+.plan-only,.review-only{display:none}
+.view-plan .plan-only,.view-review .review-only{display:block}
+.summary{display:flex;gap:17px;color:var(--muted);font-size:12px;margin:0 0 9px}
+.summary b{color:var(--text);font-weight:650}
+.timeline-shell{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.section-title{font-weight:700}
+.subtle{font-size:11px;color:var(--muted)}
+.split-plan{display:grid;gap:15px}.plan-half{padding:4px 0 1px}.plan-lane{height:26px;min-width:100%;width:100%;position:relative;background:#282c32;border-radius:5px;overflow:visible;user-select:none;touch-action:pan-x}.plan-lane:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:5px;background:repeating-linear-gradient(to right,transparent 0,transparent calc(12.5% - 1px),#ffffff13 calc(12.5% - 1px),#ffffff13 12.5%)}
+.segment{position:absolute;top:0;height:26px;min-width:3px;border-radius:4px;border:1px solid #1115;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;overflow:visible}
+.segment:focus-visible{outline:2px solid white;outline-offset:2px}
+.segment .segname{font-size:10px;line-height:1;color:#101113;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:0 4px;pointer-events:none}
+.segment .segtime{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 38px);font-size:9px;line-height:1;color:var(--muted);white-space:nowrap;pointer-events:none}
+.segment .handle{position:absolute;top:0;bottom:0;width:9px;z-index:2;touch-action:none}
+.segment .handle.left{left:-2px;cursor:ew-resize}
+.segment .handle.right{right:-2px;cursor:ew-resize}
+.half-ruler{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:20px}
+.plan-summaryline{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted);font-size:11px}
+.taskpool{margin-top:14px}
+.pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px}
+.task-chip{width:var(--chip-width);min-width:88px;max-width:230px;min-height:48px;display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.task-chip .place-chip{min-width:0;flex:1;text-align:left;background:transparent;border:0;border-radius:0;padding:7px 8px;display:flex;align-items:center;gap:6px;touch-action:pan-y}
+.task-chip.is-dragging{opacity:.55}.plan-lane.drop-target{outline:2px solid var(--blue);outline-offset:4px}.drop-ghost{position:absolute;top:0;height:26px;border-radius:4px;background:#dce5f799;border:1px dashed #dce5f7;pointer-events:none;z-index:3}
+.task-chip .chip-copy{min-width:0;display:block}
+.task-chip strong{display:block;font-size:11px;line-height:1.2;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-chip small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.task-chip .chip-edit{border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;padding:0 8px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:3px}
+.empty-pool{color:var(--muted);font-size:12px;padding:4px 0}
+.details-row{margin-top:12px}
+details summary{cursor:pointer;color:var(--muted);font-size:11px;user-select:none}
+.template-controls{display:flex;gap:7px;flex-wrap:wrap;padding-top:9px}
+.template-controls select{width:auto;min-width:120px;padding:6px 8px;font-size:11px}
+.review-stats{display:flex;flex-wrap:wrap;gap:13px;margin:2px 0 12px;color:var(--muted);font-size:11px}
+.review-stats b{color:var(--text);font-weight:700}
+.review-timeline-shell{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.review-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.timeline-range{font-size:10px;color:var(--muted);margin-bottom:9px}
+.vertical-scroll{max-height:none;overflow:visible}
+.vertical-timeline{position:relative;width:100%;min-height:300px;cursor:crosshair}
+.hour-line{position:absolute;left:55px;right:0;height:1px;background:#ffffff14;pointer-events:none}
+.hour-label{position:absolute;left:0;width:47px;transform:translateY(-50%);font-size:10px;color:var(--muted);pointer-events:none}
+.timeline-key{display:flex;justify-content:flex-end;gap:8px;margin:-1px 0 7px;padding-left:55px;color:var(--muted);font-size:9px}.timeline-key span{flex:1;text-align:center}.timeline-key span:first-child{border-bottom:2px dashed #ffffff38}.timeline-key span:last-child{border-bottom:2px solid #ffffff38}
+.planned-block{position:absolute;left:61px;width:calc(50% - 65px);border:1px dashed #ffffff42;border-left:3px solid;border-radius:6px;padding:4px 5px;background:#ffffff08;overflow:hidden;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px}.planned-block.is-done{border-style:solid;background:#83b99a16}.planned-block.is-not-done{opacity:.62}.planned-block strong{font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.planned-block small{font-size:8px;color:var(--muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.planned-actions{display:flex;gap:3px}.planned-actions button{font-size:8px;line-height:1;padding:3px 4px;border-radius:5px;background:#1a1d21cc}.planned-actions .chosen{border-color:var(--good);color:var(--good)}
+.actual-block{position:absolute;left:calc(50% + 3px);right:0;border-left:4px solid;border-radius:6px;padding:4px 7px;overflow:hidden;min-height:19px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:1px;z-index:2}
+.actual-block strong{font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actual-block small{font-size:9px;color:#e0e1e4b8;line-height:1.15}
+.timeline-empty-note{position:absolute;left:calc(50% + 8px);right:8px;top:12px;color:var(--muted);font-size:11px;pointer-events:none}
+.review-details{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.review-details summary{color:var(--text);font-size:12px;font-weight:650}
+.outcome-list{display:flex;flex-direction:column;gap:6px;padding-top:9px}
+.outcome-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #ffffff0c}
+.outcome-copy{min-width:0}
+.outcome-copy strong{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outcome-copy small{font-size:10px;color:var(--muted)}
+.outcome-actions{display:flex;gap:5px;flex-shrink:0}
+.outcome-actions button{font-size:10px;padding:5px 7px}
+.outcome-actions .chosen{border-color:var(--good);color:var(--good)}
+.category-totals{display:flex;flex-wrap:wrap;gap:6px;padding-top:9px}
+.pill{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:5px 8px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.pill b{color:var(--text)}
+.review-footer{display:flex;justify-content:flex-end;margin-top:13px}
+.status{font-size:11px;color:var(--muted);min-height:16px;margin-top:9px}
+.status.error{color:var(--bad)}.status.ok{color:var(--good)}
+.config{margin-top:12px}
+.config summary{font-size:10px;color:var(--soft)}
+.config-body{display:flex;gap:7px;flex-wrap:wrap;padding-top:8px}
+.config-body input{flex:1;min-width:190px;font-size:12px}
+.modal-back{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:50}
+.modal-back.open{display:flex}
+.modal{width:min(460px,100%);background:#1b1e22;border:1px solid #343940;border-radius:17px;padding:17px;box-shadow:0 20px 80px #000b;max-height:88dvh;overflow:auto;animation:rise .16s ease-out}
+@keyframes rise{from{transform:translateY(12px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:16px;margin:0 0 14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+.field.full{grid-column:1/-1}
+.field input,.field select{font-size:13px}
+.modal-time{grid-column:1/-1;padding:9px 10px;background:#141619;border-radius:9px;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-time strong{font-size:12px}
+.modal-time span{font-size:10px;color:var(--muted)}
+.duration-select{display:flex;align-items:center;gap:8px}
+.duration-select select{max-width:130px}
+.duration-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}.duration-chip{padding:7px 10px;font-size:12px;background:#141619}.duration-chip.active{background:var(--blue);border-color:var(--blue);color:#17191c;font-weight:700}.custom-duration{margin-top:8px}
+.advanced-time{grid-column:1/-1}
+.advanced-time .time-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}
+.modal-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+.modal-actions-right{display:flex;gap:7px}
+.danger-link{background:transparent;border:0;color:var(--bad);padding:7px 2px;font-size:11px}
+@media(min-width:700px){
+ .app{padding-top:22px}
+ .modal-back{align-items:center}
+ .modal{border-radius:15px}
+}
+@media(max-width:520px){
+ .app{padding:12px 10px 40px}
+ .brand{font-size:18px}
+ .date-controls{gap:5px}
+ .date-title{font-size:14px}
+ .date-controls button{padding:6px 7px}
+ .settings{gap:5px}
+ .settings input{width:80px;font-size:11px}
+ .summary{gap:12px}
+ .timeline-shell,.review-timeline-shell{padding:10px}
+ .task-chip{min-height:45px}
+ .planned-block{left:57px;width:calc(50% - 61px);padding:3px 4px}
+ .planned-actions button{font-size:7px;padding:3px}
+ .actual-block{left:calc(50% + 2px);padding:3px 5px}
+ .hour-line{left:51px}
+ .hour-label{width:43px;font-size:9px}
+ .fields{grid-template-columns:1fr}
+ .field.full,.modal-time,.advanced-time{grid-column:auto}
+ .advanced-time .time-fields{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="view-plan">
+<div class="app">
+  <header>
+    <div class="brand">day<span>line</span></div>
+    <nav class="nav" aria-label="Main navigation">
+      <button id="navPlan" class="active" onclick="setView('plan')">Plan</button>
+      <button id="navReview" onclick="setView('review')">Review</button>
+    </nav>
+  </header>
+
+  <div class="topline">
+    <div class="date-row"><div class="date-controls">
+      <button class="ghost" aria-label="Previous day" onclick="shiftDate(-1)">‹</button>
+      <div class="date-title"><span id="dateText"></span><small id="weekday"></small></div>
+      <button class="ghost" aria-label="Next day" onclick="shiftDate(1)">›</button>
+    </div></div>
+    <button class="small ghost today-control" onclick="goToday()">Today</button>
+    <label class="settings wake-control">WU <input type="time" id="wake" value="04:10"></label>
+    <label class="settings bed-control">TB <input type="time" id="bed" value="21:30"></label>
+  </div>
+
+  <section class="plan-only">
+    <div class="summary"><span>Planned <b id="allocated">0m</b></span><span>Open <b id="openTime">0m</b></span></div>
+    <div class="timeline-shell">
+      <div class="timeline-head">
+        <span class="section-title">Today at a glance</span>
+        <span class="subtle">Tap to edit · drag to move</span>
+      </div>
+      <div class="split-plan" aria-label="Planned timeline split into two halves">
+        <div class="plan-half"><div id="planTrackA" class="plan-lane" aria-label="First half of planned timeline"></div><div class="half-ruler"><span id="planStart"></span><span id="planMidA"></span></div></div>
+        <div class="plan-half"><div id="planTrackB" class="plan-lane" aria-label="Second half of planned timeline"></div><div class="half-ruler"><span id="planMidB"></span><span id="planEnd"></span></div></div>
+      </div>
+      <div class="plan-summaryline"><span id="scheduledCount">0 tasks planned</span><span>5-min adjustments</span></div>
+    </div>
+
+    <div class="taskpool">
+      <div class="pool-head">
+        <span class="section-title">Tasks</span>
+        <button class="small" onclick="openPoolTask()">+ New task</button>
+      </div>
+      <div class="subtle" style="margin:-3px 0 9px">Tap to place in the next free slot, or drag onto the timeline. Scheduled tasks are hidden here.</div>
+      <div id="poolList" class="chips"></div>
+    </div>
+
+    <details class="details-row">
+      <summary>Weekday templates</summary>
+      <div class="template-controls">
+        <select id="templateDay" aria-label="Template weekday"></select>
+        <button class="small" onclick="saveTemplate()">Save this day</button>
+        <button class="small" onclick="applyTemplate()">Apply template</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="review-only">
+    <div class="review-stats">
+      <span>Planned <b id="plannedCount">0</b></span>
+      <span>Done <b id="doneCount">0</b></span>
+      <span>Left <b id="incompleteCount">0</b></span>
+      <span><b id="completionPct">N/A</b> complete</span>
+    </div>
+
+    <div class="review-timeline-shell">
+      <div class="review-title-row">
+        <span class="section-title">What actually happened</span>
+        <div style="display:flex;gap:6px"><button class="small" onclick="openActivity()">+ Activity</button><button class="small" onclick="openBreak()">+ Break</button></div>
+      </div>
+      <div class="timeline-range" id="reviewRange"></div>
+      <div class="subtle" style="margin-bottom:8px">Planned tasks stay on the left. Tap an empty time on the right to record what happened.</div>
+      <div class="timeline-key"><span>PLAN</span><span>ACTUAL</span></div>
+      <div class="vertical-scroll">
+        <div id="actualTimeline" class="vertical-timeline">
+          <div id="hourMarks"></div>
+          <div id="actualBlocks"></div>
+          <div id="timelineEmptyNote" class="timeline-empty-note">Nothing recorded yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="review-details">
+      <summary>Time by category</summary>
+      <div id="categoryTotals" class="category-totals"></div>
+    </details>
+
+    <div class="review-footer"><button class="primary" onclick="uploadDay()">Upload to Sheets</button></div>
+  </section>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <details class="config">
+    <summary>Google Sheets connection</summary>
+    <div class="config-body">
+      <input id="endpoint" placeholder="Google Apps Script Web App URL">
+      <button class="small" onclick="saveEndpoint()">Save URL</button>
+    </div>
+  </details>
+</div>
+
+<div id="modalBack" class="modal-back" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">New task</h3>
+    <div id="modalFields" class="fields"></div>
+    <div class="modal-actions">
+      <button id="modalDelete" class="danger-link" style="visibility:hidden" onclick="deleteFromModal()">Delete</button>
+      <div class="modal-actions-right">
+        <button onclick="closeModal()">Cancel</button>
+        <button class="primary" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const STORAGE_KEY='dayline_v1';
+const DEFAULT_CATS=[
+ {id:'sadhana',name:'Sadhana',color:'#6841A5'},
+ {id:'college',name:'College',color:'#1769AA'},
+ {id:'study',name:'Study',color:'#087F8C'},
+ {id:'skill',name:'Skill Development',color:'#26834A'},
+ {id:'seva',name:'Seva',color:'#D18A00'},
+ {id:'prajalpa',name:'Prajalpa',color:'#C65383'},
+ {id:'rest',name:'Rest',color:'#59636D'},
+ {id:'wasted',name:'Wasted Time',color:'#C0392B'}
+];
+const LEGACY_CATEGORY_IDS={spiritual:'sadhana',academic:'college',project:'skill',personal:'prajalpa',wasted:'wasted'};
+const WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const PX_PER_MIN=1.35;
+let db=loadDB(),dateKey=localDate(new Date()),view='plan',drag=null,poolDrag=null,suppressSegmentClickUntil=0,suppressChipClickUntil=0;
+let modalMode=null,modalId=null,modalExtra={};
+
+function loadDB(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    const base=saved||{};
+    const normalizeCategory=id=>LEGACY_CATEGORY_IDS[id]||(DEFAULT_CATS.some(c=>c.id===id)?id:'study');
+    const normalizeItems=items=>Array.isArray(items)?items.map(item=>({...item,category:normalizeCategory(item.category)})):[];
+    const normalizeCollection=source=>Object.fromEntries(Object.entries(source&&typeof source==='object'?source:{}).map(([key,value])=>[key,{...value,items:normalizeItems(value?.items)}]));
+    const data={
+      categories:DEFAULT_CATS,
+      tasks:normalizeItems(base.tasks),
+      plans:normalizeCollection(base.plans),
+      actuals:normalizeCollection(base.actuals),
+      templates:normalizeCollection(base.templates),
+      endpoint:base.endpoint||''
+    };
+    if(saved)localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    return data;
+  }catch(e){
+    return {categories:DEFAULT_CATS,tasks:[],plans:{},actuals:{},templates:{},endpoint:''};
+  }
+}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
+function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
+function minutes(t){const [h,m]=String(t).split(':').map(Number);return h*60+m}
+function timeStr(n){n=Math.max(0,Math.min(1439,Math.round(n)));return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
+function fmt(t){const n=minutes(t),h=Math.floor(n/60),m=n%60;return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function duration(a,b){return Math.max(0,minutes(b)-minutes(a))}
+function fmtDuration(n){const h=Math.floor(n/60),m=n%60;return h?`${h}h${m?` ${m}m`:''}`:`${m}m`}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayPlan(){
+  if(!db.plans[dateKey]){
+    const d=parseDate(dateKey),tpl=db.templates[WEEK[d.getDay()]];
+    db.plans[dateKey]=tpl?JSON.parse(JSON.stringify(tpl)):{wake:'04:10',bed:'21:30',items:[]};
+    db.plans[dateKey].items=(db.plans[dateKey].items||[]).map(t=>({...t,id:uid(),completed:null}));
+    persist();
+  }
+  const p=db.plans[dateKey];
+  p.wake=p.wake||'04:10';p.bed=p.bed||'21:30';p.items=p.items||[];
+  return p;
+}
+function dayActual(){
+  if(!db.actuals[dateKey])db.actuals[dateKey]={items:[]};
+  db.actuals[dateKey].items=db.actuals[dateKey].items||[];
+  return db.actuals[dateKey];
+}
+function cat(id){return db.categories.find(c=>c.id===id)||db.categories[0]}
+function setStatus(message,type=''){const el=document.getElementById('status');el.textContent=message;el.className='status '+type}
+function setView(next){view=next;document.body.className='view-'+next;document.getElementById('navPlan').classList.toggle('active',next==='plan');document.getElementById('navReview').classList.toggle('active',next==='review');render()}
+function shiftDate(delta){const d=parseDate(dateKey);d.setDate(d.getDate()+delta);dateKey=localDate(d);render()}
+function goToday(){dateKey=localDate(new Date());render()}
+function updateHeader(){
+  const d=parseDate(dateKey),p=dayPlan();
+  document.getElementById('dateText').textContent=d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('weekday').textContent=d.toLocaleDateString(undefined,{weekday:'long'});
+  document.getElementById('wake').value=p.wake;document.getElementById('bed').value=p.bed;
+}
+document.getElementById('wake').addEventListener('change',e=>changeWindow('wake',e.target.value));
+document.getElementById('bed').addEventListener('change',e=>changeWindow('bed',e.target.value));
+function changeWindow(field,value){
+  const p=dayPlan(),old=p[field];p[field]=value;
+  const start=minutes(p.wake),end=minutes(p.bed);
+  const invalid=end<=start||p.items.some(t=>minutes(t.start)<start||minutes(t.end)>end)||dayActual().items.some(t=>minutes(t.start)<start||minutes(t.end)>end);
+  if(invalid){p[field]=old;setStatus('That would cut into a recorded task. Move the task first.','error');updateHeader();return}
+  persist();render();
+}
+function render(){
+  updateHeader();
+  document.getElementById('templateDay').innerHTML=WEEK.map(w=>`<option>${w}</option>`).join('');
+  document.getElementById('templateDay').value=WEEK[parseDate(dateKey).getDay()];
+  if(view==='plan')renderPlan();else renderReview();
+}
+function renderPlan(){
+  const p=dayPlan(),start=minutes(p.wake),end=minutes(p.bed),span=end-start;
+  const midpoint=start+Math.round(span/2/5)*5,lanes=[
+    {el:document.getElementById('planTrackA'),start,end:midpoint},
+    {el:document.getElementById('planTrackB'),start:midpoint,end}
+  ];
+  const items=[...p.items].sort((a,b)=>minutes(a.start)-minutes(b.start));
+  lanes.forEach(lane=>{lane.el.innerHTML='';lane.el.dataset.start=lane.start;lane.el.dataset.end=lane.end});
+  items.forEach(t=>lanes.forEach(lane=>{
+    const s=Math.max(minutes(t.start),lane.start),e=Math.min(minutes(t.end),lane.end);if(e<=s)return;
+    const laneSpan=lane.end-lane.start,seg=document.createElement('div');
+    seg.className='segment';seg.style.left=((s-lane.start)/laneSpan*100)+'%';seg.style.width=((e-s)/laneSpan*100)+'%';seg.style.background=cat(t.category).color;
+    seg.title=`${t.name} · ${fmt(t.start)}–${fmt(t.end)}`;seg.setAttribute('role','button');seg.setAttribute('aria-label',`${t.name}, ${fmt(t.start)} to ${fmt(t.end)}. Tap to edit.`);
+    seg.innerHTML=`<span class="segname">${escapeHtml(t.name)}</span><span class="segtime">${fmt(timeStr(s))} – ${fmt(timeStr(e))}</span><i class="handle left" aria-hidden="true"></i><i class="handle right" aria-hidden="true"></i>`;
+    seg.addEventListener('pointerdown',ev=>beginPlanDrag(ev,t.id));
+    seg.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
+    lane.el.appendChild(seg);
+  }));
+  document.getElementById('planStart').textContent=fmt(p.wake);
+  document.getElementById('planMidA').textContent=fmt(timeStr(midpoint));
+  document.getElementById('planMidB').textContent=fmt(timeStr(midpoint));
+  document.getElementById('planEnd').textContent=fmt(p.bed);
+  const allocated=items.reduce((n,t)=>n+duration(t.start,t.end),0);
+  document.getElementById('allocated').textContent=fmtDuration(allocated);
+  document.getElementById('openTime').textContent=fmtDuration(Math.max(0,span-allocated));
+  document.getElementById('scheduledCount').textContent=`${items.length} ${items.length===1?'task':'tasks'} planned`;
+  renderTaskChips();
+}
+function renderTaskChips(){
+  const pool=document.getElementById('poolList'),scheduled=new Set(dayPlan().items.map(t=>t.libraryId).filter(Boolean));
+  const available=db.tasks.filter(t=>!scheduled.has(t.id));
+  if(!available.length){pool.innerHTML='<div class="empty-pool">All tasks are on today’s timeline.</div>';return}
+  pool.innerHTML=available.map(t=>{
+    const c=cat(t.category),d=Math.max(5,Number(t.duration)||30),w=Math.min(230,Math.max(88,54+d*.9));
+    return `<div class="task-chip" style="--chip-width:${w}px">
+      <button class="place-chip" data-task-id="${t.id}" title="Place ${escapeHtml(t.name)} on the timeline">
+        <i class="dot" style="background:${c.color}"></i><span class="chip-copy"><strong>${escapeHtml(t.name)}</strong><small>${d} min</small></span>
+      </button>
+      <button class="chip-edit" onclick="openPoolTask('${t.id}')" aria-label="Edit ${escapeHtml(t.name)}">···</button>
+    </div>`;
+  }).join('');
+  pool.querySelectorAll('.place-chip').forEach(chip=>{
+    chip.addEventListener('pointerdown',ev=>beginPoolDrag(ev,chip.dataset.taskId));
+    chip.addEventListener('click',ev=>{if(Date.now()<suppressChipClickUntil){ev.preventDefault();return}placeTask(chip.dataset.taskId)});
+  });
+}
+function beginPoolDrag(ev,id){
+  if(ev.button!==undefined&&ev.button!==0)return;
+  poolDrag={id,pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,active:false,chip:ev.currentTarget};
+  ev.currentTarget.setPointerCapture?.(ev.pointerId);
+  document.addEventListener('pointermove',movePoolDrag,{passive:false});
+  document.addEventListener('pointerup',endPoolDrag,{once:true});
+  document.addEventListener('pointercancel',endPoolDrag,{once:true});
+}
+function poolDropStart(ev){
+  const track=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.plan-lane');
+  if(!track)return null;
+  const lib=db.tasks.find(t=>t.id===poolDrag.id),p=dayPlan();if(!lib)return null;
+  const d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5),rect=track.getBoundingClientRect(),laneStart=Number(track.dataset.start),laneSpan=Number(track.dataset.end)-laneStart;
+  let start=laneStart+((ev.clientX-rect.left)/rect.width)*laneSpan;
+  start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round(start/5)*5));
+  const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
+  if(!validNoOverlap(candidate,p.items))return null;
+  return {start,d,track,laneStart,laneSpan};
+}
+function updatePoolDrop(ev){
+  const drop=poolDropStart(ev);clearPoolDrop();
+  if(!drop)return null;
+  const track=drop.track;track.classList.add('drop-target');let ghost=track.querySelector('.drop-ghost');
+  if(!ghost){ghost=document.createElement('i');ghost.className='drop-ghost';track.appendChild(ghost)}
+  ghost.style.left=((drop.start-drop.laneStart)/drop.laneSpan*100)+'%';ghost.style.width=(drop.d/drop.laneSpan*100)+'%';
+  return drop.start;
+}
+function clearPoolDrop(){document.querySelectorAll('.plan-lane').forEach(track=>{track.classList.remove('drop-target');track.querySelector('.drop-ghost')?.remove()})}
+function movePoolDrag(ev){
+  if(!poolDrag||ev.pointerId!==poolDrag.pointerId)return;
+  if(!poolDrag.active&&Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)<7)return;
+  poolDrag.active=true;poolDrag.chip.closest('.task-chip')?.classList.add('is-dragging');ev.preventDefault();updatePoolDrop(ev);
+}
+function endPoolDrag(ev){
+  document.removeEventListener('pointermove',movePoolDrag);document.removeEventListener('pointercancel',endPoolDrag);
+  if(!poolDrag||ev.pointerId!==poolDrag.pointerId){poolDrag=null;clearPoolDrop();return}
+  const moving=poolDrag.active,start=moving?updatePoolDrop(ev):null,id=poolDrag.id;
+  poolDrag.chip.closest('.task-chip')?.classList.remove('is-dragging');clearPoolDrop();poolDrag=null;
+  if(moving){suppressChipClickUntil=Date.now()+400;if(start===null){setStatus('Drop on an open part of the timeline.','error');return}scheduleTaskAt(id,start)}
+}
+function beginPlanDrag(ev,id){
+  if(ev.button!==undefined&&ev.button!==0)return;
+  const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
+  ev.preventDefault();
+  const edge=ev.target.classList.contains('handle')?(ev.target.classList.contains('left')?'left':'right'):'move';
+  const lane=ev.currentTarget.closest('.plan-lane');
+  drag={id,edge,x:ev.clientX,start:minutes(t.start),end:minutes(t.end),width:lane.getBoundingClientRect().width,laneSpan:Number(lane.dataset.end)-Number(lane.dataset.start),moved:false};
+  document.addEventListener('pointermove',movePlanDrag,{passive:false});
+  document.addEventListener('pointerup',endPlanDrag,{once:true});
+  document.addEventListener('pointercancel',endPlanDrag,{once:true});
+}
+function movePlanDrag(ev){
+  if(!drag)return;
+  const dx=ev.clientX-drag.x;
+  if(Math.abs(dx)>3)drag.moved=true;
+  if(!drag.moved)return;
+  ev.preventDefault();
+  let delta=Math.round((dx/drag.width*drag.laneSpan)/5)*5,s=drag.start,e=drag.end;
+  if(drag.edge==='move'){s+=delta;e+=delta}
+  else if(drag.edge==='left')s=Math.min(e-5,s+delta);
+  else e=Math.max(s+5,e+delta);
+  const p=dayPlan(),min=minutes(p.wake),max=minutes(p.bed);
+  if(s<min){e+=min-s;s=min}if(e>max){s-=e-max;e=max}
+  s=Math.max(min,Math.round(s/5)*5);e=Math.min(max,Math.round(e/5)*5);
+  if(e<=s)return;
+  const t=p.items.find(x=>x.id===drag.id),oldS=t.start,oldE=t.end;t.start=timeStr(s);t.end=timeStr(e);
+  if(!validNoOverlap(t,p.items)){t.start=oldS;t.end=oldE}
+  else renderPlan();
+}
+function endPlanDrag(){
+  document.removeEventListener('pointermove',movePlanDrag);
+  document.removeEventListener('pointercancel',endPlanDrag);
+  const moved=!!drag?.moved;
+  if(moved){persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
+  drag=null;
+}
+function validNoOverlap(item,items){
+  return !items.some(o=>o.id!==item.id&&minutes(item.start)<minutes(o.end)&&minutes(item.end)>minutes(o.start));
+}
+function nextFreeStart(preferred,dur,items,latest){
+  let cursor=Math.max(minutes(dayPlan().wake),Math.ceil(preferred/5)*5);
+  const sorted=[...items].sort((a,b)=>minutes(a.start)-minutes(b.start));
+  for(const item of sorted){
+    const s=minutes(item.start),e=minutes(item.end);
+    if(e<=cursor)continue;
+    if(cursor+dur<=s)break;
+    cursor=e;
+  }
+  if(cursor+dur>latest)return null;
+  return cursor;
+}
+function placeTask(id){
+  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
+  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
+  const start=nextFreeStart(minutes(p.wake),d,p.items,minutes(p.bed));
+  if(start===null){setStatus('No free slot left for this task.','error');return}
+  p.items.push({id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(start),end:timeStr(start+d),completed:null});
+  persist();renderPlan();setStatus('Placed on the timeline.','ok');
+}
+function scheduleTaskAt(id,start){
+  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
+  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5),s=Math.round(start/5)*5,e=s+d;
+  const next={id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(s),end:timeStr(e),completed:null};
+  if(!validRange(next.start,next.end,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That spot is already occupied.','error');return}
+  p.items.push(next);persist();renderPlan();setStatus('Task added to the timeline.','ok');
+}
+function unassignTask(id){
+  const p=dayPlan(),i=p.items.findIndex(t=>t.id===id);if(i<0)return;
+  const item=p.items[i];
+  if(!item.libraryId)db.tasks.push({id:uid(),name:item.name,category:item.category,duration:duration(item.start,item.end)});
+  p.items.splice(i,1);persist();renderPlan();
+}
+function deletePoolTask(id){
+  if(!confirm('Delete this reusable task?'))return;
+  db.tasks=db.tasks.filter(t=>t.id!==id);persist();renderPlan();
+}
+
+function openPoolTask(id=null){
+  modalMode='poolTask';modalId=id;
+  const task=id?db.tasks.find(t=>t.id===id):null;if(id&&!task)return;
+  const t=task||{name:'',category:db.categories[0].id,duration:30};
+  const presetDurations=[30,60,90,120],selectedDuration=Math.max(5,Number(t.duration)||30),isCustom=!presetDurations.includes(selectedDuration);
+  const cats=db.categories.map(c=>`<option value="${c.id}" ${t.category===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+  document.getElementById('modalTitle').textContent=task?'Edit task':'New task';
+  document.getElementById('modalDelete').style.visibility=task?'visible':'hidden';
+  document.getElementById('modalFields').innerHTML=`
+    <label class="field full">Task name<input id="fName" value="${escapeHtml(t.name)}" placeholder="e.g. DSP study" autocomplete="off"></label>
+    <label class="field full">Category<select id="fCat">${cats}</select></label>
+    <div class="field full">Duration
+      <div class="duration-choices" role="group" aria-label="Task duration">
+        ${presetDurations.map(n=>`<button class="duration-chip ${!isCustom&&n===selectedDuration?'active':''}" type="button" data-duration="${n}" onclick="setPoolDuration(${n})">${n} min</button>`).join('')}
+        <button class="duration-chip ${isCustom?'active':''}" type="button" data-custom-duration onclick="showCustomDuration()">Custom</button>
+      </div>
+      <input id="fDuration" class="custom-duration" type="number" min="5" step="5" value="${selectedDuration}" ${isCustom?'':'hidden'} placeholder="Minutes">
+    </div>`;
+  document.getElementById('modalBack').classList.add('open');
+  setTimeout(()=>document.getElementById('fName')?.focus(),40);
+}
+function setPoolDuration(value){
+  const input=document.getElementById('fDuration');input.value=value;input.hidden=true;
+  document.querySelectorAll('.duration-chip').forEach(button=>button.classList.toggle('active',Number(button.dataset.duration)===value));
+}
+function showCustomDuration(){
+  const input=document.getElementById('fDuration');input.hidden=false;
+  document.querySelectorAll('.duration-chip').forEach(button=>button.classList.toggle('active',button.hasAttribute('data-custom-duration')));
+  setTimeout(()=>input.focus(),0);
+}
+
+/* Compact task editor */
+function openTask(id=null){
+  modalMode='task';modalId=id;
+  const p=dayPlan(),scheduled=id?p.items.find(x=>x.id===id):null;
+  if(id&&!scheduled)return;
+  const start=scheduled?minutes(scheduled.start):nextFreeStart(minutes(p.wake),30,p.items,minutes(p.bed));
+  if(start===null){setStatus('No free time slot is available.','error');return}
+  const t=scheduled||{name:'',category:db.categories[0].id,start:timeStr(start),end:timeStr(start+30)};
+  modalExtra={scheduled:!!scheduled};
+  document.getElementById('modalTitle').textContent=scheduled?'Edit planned task':'Add planned task';
+  document.getElementById('modalDelete').style.visibility=scheduled?'visible':'hidden';
+  const cats=db.categories.map(c=>`<option value="${c.id}" ${t?.category===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+  document.getElementById('modalFields').innerHTML=`
+    <label class="field full">Task name<input id="fName" value="${escapeHtml(t?.name||'')}" placeholder="e.g. DSP study" autocomplete="off"></label>
+    <label class="field full">Category<select id="fCat">${cats}</select></label>
+    <label class="field">Start<input id="fStart" type="time" step="300" value="${t.start}"></label>
+    <label class="field">End<input id="fEnd" type="time" step="300" value="${t.end}"></label>`;
+  document.getElementById('modalBack').classList.add('open');
+  setTimeout(()=>document.getElementById('fName')?.focus(),40);
+}
+function openActivity(id=null,preferredStart=null,preset=null){
+  modalMode='activity';modalId=id;
+  const existing=id?dayActual().items.find(x=>x.id===id):null,p=dayPlan();
+  const selectedCategory=existing?.category||preset?.category||db.categories[0].id;
+  const cats=db.categories.map(c=>`<option value="${c.id}" ${selectedCategory===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+  const defaultDuration=existing?duration(existing.start,existing.end):Math.max(5,Number(preset?.duration)||30);
+  let start=existing?minutes(existing.start):(preset?.start?minutes(preset.start):(preferredStart===null?nextFreeStart(minutes(p.wake),defaultDuration,dayActual().items,minutes(p.bed)):nextFreeStart(preferredStart,defaultDuration,dayActual().items,minutes(p.bed))));
+  if(start===null){setStatus('No free time slot available. Tap a different time.','error');return}
+  const end=existing?minutes(existing.end):(preset?.end?minutes(preset.end):start+defaultDuration);
+  modalExtra={existing:!!existing,defaultStart:start,plannedId:preset?.plannedId||existing?.plannedId||null};
+  document.getElementById('modalTitle').textContent=existing?'Edit activity':'Add actual activity';
+  document.getElementById('modalDelete').style.visibility=existing?'visible':'hidden';
+  document.getElementById('modalFields').innerHTML=`
+    <label class="field full">What did you do?<input id="fName" value="${escapeHtml(existing?.name||preset?.name||'')}" placeholder="e.g. DSP study, YouTube, travel" autocomplete="off"></label>
+    <label class="field full">Category<select id="fCat">${cats}</select></label>
+    <div class="modal-time"><div><strong id="timePreview">${fmt(timeStr(start))} – ${fmt(timeStr(end))}</strong><span id="durationPreview"> · ${fmtDuration(end-start)}</span></div><span>Auto-filled from timeline</span></div>
+    <label class="field full duration-select">Duration
+      <select id="fDuration" onchange="updateActivityPreview()">
+        ${[15,30,45,60,75,90,120,180].map(n=>`<option value="${n}" ${n===defaultDuration?'selected':''}>${fmtDuration(n)}</option>`).join('')}
+        ${![15,30,45,60,75,90,120,180].includes(defaultDuration)?`<option value="${defaultDuration}" selected>${fmtDuration(defaultDuration)}</option>`:''}
+      </select>
+    </label>
+    <details class="advanced-time"><summary>Adjust exact time</summary><div class="time-fields">
+      <label class="field">Start<input id="fStart" type="time" step="300" value="${timeStr(start)}" onchange="updateActivityPreview(true)"></label>
+      <label class="field">End<input id="fEnd" type="time" step="300" value="${timeStr(end)}" onchange="updateActivityPreview(true)"></label>
+    </div></details>`;
+  document.getElementById('modalBack').classList.add('open');
+  setTimeout(()=>document.getElementById('fName')?.focus(),40);
+}
+function updateActivityPreview(manual=false){
+  const startInput=document.getElementById('fStart'),endInput=document.getElementById('fEnd'),dur=document.getElementById('fDuration');
+  if(manual&&startInput&&endInput){
+    const s=minutes(startInput.value),e=minutes(endInput.value);
+    if(e>s)dur.value=String(e-s);
+  }else if(startInput&&endInput){
+    const s=minutes(startInput.value),d=Number(dur.value)||30;
+    endInput.value=timeStr(s+d);
+  }
+  const s=startInput?startInput.value:timeStr(modalExtra.defaultStart),e=endInput?endInput.value:timeStr(minutes(s)+Number(dur.value||30));
+  document.getElementById('timePreview').textContent=`${fmt(s)} – ${fmt(e)}`;
+  document.getElementById('durationPreview').textContent=` · ${fmtDuration(duration(s,e))}`;
+}
+function openBreak(preferredStart=null){
+  openActivity(null,preferredStart,{name:'Break',category:'personal',duration:15});
+}
+function openPlannedActivity(id){
+  const planned=dayPlan().items.find(t=>t.id===id);if(!planned)return;
+  const actual=dayActual().items.find(a=>a.plannedId===id);
+  if(actual){openActivity(actual.id);return}
+  openActivity(null,minutes(planned.start),{name:planned.name,category:planned.category,start:planned.start,end:planned.end,plannedId:id});
+}
+function closeModal(){document.getElementById('modalBack').classList.remove('open');modalMode=null;modalId=null}
+function deleteFromModal(){
+  if(modalMode==='task'){
+    if(modalExtra.scheduled){dayPlan().items=dayPlan().items.filter(t=>t.id!==modalId);persist();closeModal();renderPlan();setStatus('Task deleted from this day.','ok');return}
+  }else if(modalMode==='poolTask'){
+    db.tasks=db.tasks.filter(t=>t.id!==modalId);persist();closeModal();renderPlan();setStatus('Task deleted.','ok');return
+  }else if(modalMode==='activity'){dayActual().items=dayActual().items.filter(a=>a.id!==modalId);persist();closeModal();renderReview()}
+  if(document.getElementById('modalBack').classList.contains('open'))closeModal();
+}
+function saveModal(){
+  const name=document.getElementById('fName').value.trim(),category=document.getElementById('fCat').value;
+  if(!name){setStatus('Add a name first.','error');document.getElementById('fName').focus();return}
+  const p=dayPlan();
+  if(modalMode==='poolTask'){
+    const d=Math.max(5,Math.round((Number(document.getElementById('fDuration').value)||30)/5)*5);
+    const existing=db.tasks.find(t=>t.id===modalId);
+    if(existing)Object.assign(existing,{name,category,duration:d});else db.tasks.push({id:uid(),name,category,duration:d});
+  }else if(modalMode==='task'){
+    const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
+    const existing=p.items.find(x=>x.id===modalId),next={id:modalId||uid(),name,category,start:s,end:e,completed:existing?.completed??null};
+    if(!validRange(s,e,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That time is outside your day or overlaps another task.','error');return}
+    if(existing)Object.assign(existing,next);else p.items.push(next);
+  }else if(modalMode==='activity'){
+    const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
+    const next={id:modalId||uid(),name,category,start:s,end:e};
+    if(modalExtra.plannedId)next.plannedId=modalExtra.plannedId;
+    const actual=dayActual();
+    if(!validRange(s,e,p.wake,p.bed)){setStatus('Check the activity time and your wake-up / bedtime.','error');return}
+    if(actual.items.some(x=>x.id!==modalId&&minutes(s)<minutes(x.end)&&minutes(e)>minutes(x.start))){setStatus('This overlaps another recorded activity.','error');return}
+    if(modalId){const ix=actual.items.findIndex(x=>x.id===modalId);if(ix>=0)actual.items[ix]=next}
+    else actual.items.push(next);
+    actual.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
+    if(modalExtra.plannedId){const planned=p.items.find(t=>t.id===modalExtra.plannedId);if(planned)planned.completed=true}
+  }
+  persist();closeModal();render();setStatus('Saved on this device.','ok');
+}
+function validRange(s,e,wake,bed){return !!s&&!!e&&minutes(e)>minutes(s)&&minutes(s)>=minutes(wake)&&minutes(e)<=minutes(bed)}
+function renderReview(){
+  const p=dayPlan(),a=dayActual(),items=[...a.items].sort((x,y)=>minutes(x.start)-minutes(y.start));
+  const done=p.items.filter(t=>t.completed===true).length,incomplete=p.items.filter(t=>t.completed===false).length,total=p.items.length;
+  document.getElementById('plannedCount').textContent=total;
+  document.getElementById('doneCount').textContent=done;
+  document.getElementById('incompleteCount').textContent=incomplete;
+  document.getElementById('completionPct').textContent=total?Math.round(done/total*100)+'%':'N/A';
+  renderVerticalTimeline(items,p,p.items);
+  renderCategoryTotals(items);
+}
+function renderVerticalTimeline(items,p,plannedItems){
+  const start=minutes(p.wake),end=minutes(p.bed),span=end-start,height=span*PX_PER_MIN;
+  const timeline=document.getElementById('actualTimeline'),marks=document.getElementById('hourMarks'),blocks=document.getElementById('actualBlocks');
+  timeline.style.height=height+'px';marks.innerHTML='';blocks.innerHTML='';
+  document.getElementById('reviewRange').textContent=`${fmt(p.wake)} to ${fmt(p.bed)}`;
+  const firstHour=Math.ceil(start/60)*60;
+  for(let m=firstHour;m<=end;m+=60){
+    const top=(m-start)*PX_PER_MIN,label=document.createElement('div'),line=document.createElement('div');
+    label.className='hour-label';label.style.top=top+'px';label.textContent=fmt(timeStr(m));
+    line.className='hour-line';line.style.top=top+'px';
+    marks.appendChild(label);marks.appendChild(line);
+  }
+  [...plannedItems].sort((a,b)=>minutes(a.start)-minutes(b.start)).forEach(t=>{
+    const s=minutes(t.start),e=minutes(t.end),c=cat(t.category),block=document.createElement('div');
+    block.className=`planned-block${t.completed===true?' is-done':''}${t.completed===false?' is-not-done':''}`;
+    block.style.top=((s-start)*PX_PER_MIN)+'px';block.style.height=Math.max(42,(e-s)*PX_PER_MIN)+'px';block.style.borderLeftColor=c.color;
+    block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><div class="planned-actions"><button class="${t.completed===true?'chosen':''}" onclick="setOutcome('${t.id}',true)">Done</button><button class="${t.completed===false?'chosen':''}" onclick="setOutcome('${t.id}',false)">Not done</button><button onclick="openPlannedActivity('${t.id}')">Edit</button></div>`;
+    blocks.appendChild(block);
+  });
+  items.forEach(a=>{
+    const s=minutes(a.start),e=minutes(a.end),c=cat(a.category),block=document.createElement('button');
+    block.type='button';block.className='actual-block';block.style.top=((s-start)*PX_PER_MIN)+'px';
+    block.style.height=Math.max(18,(e-s)*PX_PER_MIN)+'px';block.style.background=c.color+'25';block.style.borderLeftColor=c.color;
+    block.innerHTML=`<strong>${escapeHtml(a.name)}</strong><small>${fmt(a.start)} – ${fmt(a.end)} · ${escapeHtml(c.name)}</small>`;
+    block.addEventListener('click',ev=>{ev.stopPropagation();openActivity(a.id)});
+    blocks.appendChild(block);
+  });
+  const empty=document.getElementById('timelineEmptyNote');empty.style.display=items.length?'none':'block';
+  timeline.onclick=ev=>{
+    if(ev.target.closest('.actual-block,.planned-block'))return;
+    const rect=timeline.getBoundingClientRect(),offset=Math.max(0,Math.min(span,(ev.clientY-rect.top)));
+    const chosen=Math.max(start,Math.min(end-5,Math.round((start+offset/PX_PER_MIN)/5)*5));
+    openActivity(null,chosen);
+  };
+}
+function renderCategoryTotals(items){
+  const totals={};items.forEach(a=>totals[a.category]=(totals[a.category]||0)+duration(a.start,a.end));
+  const el=document.getElementById('categoryTotals');
+  el.innerHTML=Object.keys(totals).length?Object.entries(totals).map(([id,n])=>`<span class="pill"><i class="dot" style="background:${cat(id).color}"></i>${escapeHtml(cat(id).name)} <b>${fmtDuration(n)}</b></span>`).join(''):'<span class="subtle">Nothing recorded yet.</span>';
+}
+function setOutcome(id,value){
+  const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
+  if(!value){
+    t.completed=false;
+    dayActual().items=dayActual().items.filter(a=>!(a.plannedId===id&&a.fromPlanOutcome));
+    persist();renderReview();return
+  }
+  const actual=dayActual(),linked=actual.items.find(a=>a.plannedId===id);
+  if(!linked){
+    const next={id:uid(),plannedId:id,fromPlanOutcome:true,name:t.name,category:t.category,start:t.start,end:t.end};
+    if(actual.items.some(a=>minutes(next.start)<minutes(a.end)&&minutes(next.end)>minutes(a.start))){setStatus('This planned time already has an activity. Use Edit to describe what happened.','error');return}
+    actual.items.push(next);actual.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
+  }
+  t.completed=true;persist();renderReview();setStatus('Marked done and added to actual time.','ok');
+}
+function saveTemplate(){
+  const day=document.getElementById('templateDay').value,p=dayPlan();
+  db.templates[day]={wake:p.wake,bed:p.bed,items:p.items.map(t=>({...t,id:uid(),completed:null}))};
+  persist();setStatus(`${day} template saved.`,'ok');
+}
+function applyTemplate(){
+  const day=document.getElementById('templateDay').value,t=db.templates[day];
+  if(!t){setStatus(`No ${day} template saved yet.`,'error');return}
+  if(!confirm(`Apply the ${day} template to ${dateKey}? This replaces the current day's plan.`))return;
+  db.plans[dateKey]={wake:t.wake,bed:t.bed,items:t.items.map(x=>({...x,id:uid(),completed:null}))};
+  persist();render();setStatus('Template applied.','ok');
+}
+function saveEndpoint(){
+  db.endpoint=document.getElementById('endpoint').value.trim();persist();setStatus('Sheets URL saved on this device.','ok');
+}
+function uploadDay(){
+  const url=db.endpoint||document.getElementById('endpoint').value.trim();
+  if(!url){setStatus('Add your Apps Script Web App URL in Google Sheets connection first.','error');return}
+  const p=dayPlan(),a=dayActual(),done=p.items.filter(t=>t.completed===true).length,total=p.items.length;
+  const payload={
+    action:'syncDay',date:dateKey,wake:p.wake,bed:p.bed,categories:db.categories,
+    plannedTasks:p.items.map(t=>({id:t.id,name:t.name,category:t.category,start:t.start,end:t.end,completed:t.completed})),
+    actualActivities:a.items.map(t=>({id:t.id,name:t.name,category:t.category,start:t.start,end:t.end})),
+    summary:{planned:total,completed:done,incomplete:p.items.filter(t=>t.completed===false).length,completionPercent:total?Math.round(done/total*100):null}
+  };
+  setStatus('Uploading…');
+  fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+    .then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()})
+    .then(res=>{if(!res.ok)throw new Error(res.error||'The script rejected the upload.');setStatus(`Uploaded ${dateKey}.`,'ok')})
+    .catch(err=>setStatus(`Upload failed: ${err.message}. Your local record is safe; retry when connected.`,'error'));
+}
+
+document.getElementById('endpoint').value=db.endpoint||'';
+render();
+</script>
+</body>
+</html>
