@@ -637,6 +637,22 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
 /* Long-press to drag on touch; vertical finger movement scrolls the page. */
 .plan-task-block{touch-action:none}
 .task-chip .place-chip{touch-action:pan-x}
+
+/* Restore the original Review page proportions and task-pool behavior. */
+.review-pool{display:block}
+.review-pool.collapsed .pool-body{display:block}
+.review-pool.collapsed .pool-chevron{transform:none}
+.review-pool .pool-toggle{display:none}
+.timeline-key{grid-template-columns:1fr 1fr}
+.planned-block{left:61px;width:calc(50% - 65px)}
+.actual-block{left:calc(50% + 3px)}
+.timeline-empty-note{left:calc(50% + 8px)}
+.unrecorded-block{display:none!important}
+@media(max-width:600px){
+ .planned-block{left:65px;width:calc(50% - 69px)}
+ .actual-block{left:calc(50% + 5px)}
+ .timeline-empty-note{left:calc(50% + 8px)}
+}
 </style>
 </head>
 <body class="view-plan">
@@ -722,16 +738,14 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
       </div>
     </div>
 
-    <section class="taskpool review-pool collapsed" id="reviewPool">
+    <div class="taskpool review-pool">
       <div class="pool-head">
-        <button class="pool-toggle" type="button" onclick="toggleTaskPool('reviewPool')"><span class="section-title">Task Pool <span class="subtle">(Unassigned)</span> <b id="poolCountReview">0</b></span><span class="pool-chevron" aria-hidden="true">⌃</span></button>
+        <span class="section-title">Task Pool <span class="subtle">(Unassigned)</span></span>
         <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> Add Task</button>
       </div>
-      <div class="pool-body">
-        <div class="subtle pool-hint">Drag onto the Actual column, or tap to record now.</div>
-        <div id="poolListReview" class="chips"></div>
-      </div>
-    </section>
+      <div class="subtle pool-hint">Drag onto the Actual column, or tap to record now.</div>
+      <div id="poolListReview" class="chips"></div>
+    </div>
 
     <details class="review-details">
       <summary>Time by category</summary>
@@ -1283,24 +1297,13 @@ function renderVerticalTimeline(items,p,plannedItems){
     line.className='hour-line';line.style.top=top+'px';
     marks.appendChild(label);marks.appendChild(line);
   }
-  let gapCursor=start;
-  const actualSorted=[...items].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  const addGap=(gapStart,gapEnd)=>{
-    if(gapEnd-gapStart<15)return;
-    const gap=document.createElement('div');gap.className='unrecorded-block';
-    gap.style.top=((gapStart-start)*PX_PER_MIN)+'px';gap.style.height=Math.max(18,(gapEnd-gapStart)*PX_PER_MIN)+'px';
-    if(gapEnd-gapStart>=30)gap.textContent='Unrecorded · '+fmtDuration(gapEnd-gapStart);
-    blocks.appendChild(gap);
-  };
-  actualSorted.forEach(a=>{const aStart=minutes(a.start),aEnd=minutes(a.end);if(aStart>gapCursor)addGap(gapCursor,aStart);gapCursor=Math.max(gapCursor,aEnd)});
-  if(gapCursor<end)addGap(gapCursor,end);
   [...plannedItems].sort((a,b)=>minutes(a.start)-minutes(b.start)).forEach(t=>{
     const s=minutes(t.start),e=minutes(t.end),c=cat(t.category),block=document.createElement('div');
     block.className=`planned-block${t.completed===true?' is-done':''}${t.completed===false?' is-not-done':''}`;
     block.style.top=((s-start)*PX_PER_MIN)+'px';block.style.height=Math.max(42,(e-s)*PX_PER_MIN)+'px';block.style.borderLeftColor=c.color;
     block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><div class="planned-actions"><button class="outcome-done ${t.completed===true?'chosen':''}" title="Mark done" aria-label="Mark ${escapeHtml(t.name)} done" onclick="event.stopPropagation();setOutcome('${t.id}',true)">✓</button><button class="outcome-left ${t.completed===false?'chosen':''}" title="Mark not done" aria-label="Mark ${escapeHtml(t.name)} not done" onclick="event.stopPropagation();setOutcome('${t.id}',false)">×</button></div>`;
     block.title='Tap to record what actually happened';
-    block.addEventListener('click',()=>openPlannedActivity(t.id));
+    block.addEventListener('click',()=>openPlannedActivity('${t.id}'));
     blocks.appendChild(block);
   });
   items.forEach(a=>{
