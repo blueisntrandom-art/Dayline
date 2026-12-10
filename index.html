@@ -587,6 +587,12 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
   .plan-hour-label{width:49px}
 }
 
+
+/* Phase 1 · Review status clarity */
+.review-stats span:nth-child(1){border-bottom:3px solid #69bafa}
+.review-stats span:nth-child(2){border-bottom:3px solid #8be4a2}
+.review-stats span:nth-child(3){border-bottom:3px solid #f08a8a}
+.review-stats span:nth-child(4){border-bottom:3px solid #f2c66d}
 </style>
 </head>
 <body class="view-plan">
@@ -649,8 +655,8 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
     <div class="review-stats">
       <span>Planned <b id="plannedCount">0</b></span>
       <span>Done <b id="doneCount">0</b></span>
-      <span>Left <b id="incompleteCount">0</b></span>
-      <span><b id="completionPct">N/A</b> complete</span>
+      <span>Not done <b id="incompleteCount">0</b></span>
+      <span>Unreviewed <b id="unreviewedCount">0</b></span>
     </div>
 
     <div class="review-timeline-shell">
@@ -1152,11 +1158,14 @@ function validRange(s,e,wake,bed){return !!s&&!!e&&minutes(e)>minutes(s)&&minute
 function renderReview(){
   const p=dayPlan(),a=dayActual(),items=[...a.items].sort((x,y)=>minutes(x.start)-minutes(y.start));
   renderTaskChips();
-  const done=p.items.filter(t=>t.completed===true).length,incomplete=p.items.filter(t=>t.completed===false).length,total=p.items.length;
+  const done=p.items.filter(t=>t.completed===true).length;
+  const incomplete=p.items.filter(t=>t.completed===false).length;
+  const unreviewed=p.items.filter(t=>t.completed!==true&&t.completed!==false).length;
+  const total=p.items.length;
   document.getElementById('plannedCount').textContent=total;
   document.getElementById('doneCount').textContent=done;
   document.getElementById('incompleteCount').textContent=incomplete;
-  document.getElementById('completionPct').textContent=total?Math.round(done/total*100)+'%':'N/A';
+  document.getElementById('unreviewedCount').textContent=unreviewed;
   renderVerticalTimeline(items,p,p.items);
   renderCategoryTotals(items);
 }
@@ -1206,16 +1215,16 @@ function setOutcome(id,value){
   const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
   if(!value){
     t.completed=false;
+    // Remove only an auto-created mirror; preserve manually recorded actual work.
     dayActual().items=dayActual().items.filter(a=>!(a.plannedId===id&&a.fromPlanOutcome));
-    persist();renderReview();return
+    persist();renderReview();setStatus('Marked not done.','ok');return;
   }
-  const actual=dayActual(),linked=actual.items.find(a=>a.plannedId===id);
-  if(!linked){
-    const next={id:uid(),plannedId:id,fromPlanOutcome:true,name:t.name,category:t.category,start:t.start,end:t.end};
-    if(actual.items.some(a=>minutes(next.start)<minutes(a.end)&&minutes(next.end)>minutes(a.start))){setStatus('This planned time already has an activity. Use Edit to describe what happened.','error');return}
-    actual.items.push(next);actual.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
-  }
-  t.completed=true;persist();renderReview();setStatus('Marked done and added to actual time.','ok');
+  // A Done decision must not imply the task happened at its planned time.
+  const linked=dayActual().items.find(a=>a.plannedId===id);
+  if(linked){t.completed=true;persist();renderReview();setStatus('Linked actual activity marked done.','ok');return;}
+  openActivity(null,minutes(t.start),{
+    name:t.name,category:t.category,start:t.start,end:t.end,plannedId:id
+  });
 }
 function saveTemplate(){
   const day=document.getElementById('templateDay').value,p=dayPlan();
