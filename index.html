@@ -653,6 +653,22 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
  .actual-block{left:calc(50% + 5px)}
  .timeline-empty-note{left:calc(50% + 8px)}
 }
+
+/* Phase 2 · intelligent scheduling controls */
+.timeline-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.workload-warning{margin:8px 0 12px;padding:9px 12px;border:1px solid #d6a95c55;background:#d6a95c12;color:#e6c98d;border-radius:11px;font-size:12px;line-height:1.4}
+.workload-warning[hidden]{display:none}
+.lock-field{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #46514c;border-radius:10px;background:#172321}
+.lock-field input{width:18px;height:18px;accent-color:#9be0a8}
+.recurrence-field{border:1px solid #3b4947;border-radius:12px;padding:10px 12px;margin-top:5px}
+.recurrence-field legend{font-size:12px;color:var(--muted);padding:0 5px}
+.recurrence-days{display:flex;flex-wrap:wrap;gap:7px}
+.recurrence-days label{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#202a2b;border-radius:8px;font-size:11px}
+.recurrence-days input{accent-color:#9be0a8}
+.recurrence-field small{display:block;margin-top:7px;color:var(--muted);font-size:10px}
+.carry-button{width:100%;min-height:42px;margin-bottom:8px}
+.plan-task-block.is-locked{outline:1px solid #e4c47a88}
+@media(max-width:600px){.timeline-tools{justify-content:flex-start}.timeline-tools .subtle{width:100%}}
 </style>
 </head>
 <body class="view-plan">
@@ -682,10 +698,11 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
       <span>Open <b id="openTime">0m</b></span>
       <span><b id="scheduledCount">0 tasks</b></span>
     </div>
+    <div id="workloadWarning" class="workload-warning" hidden></div>
     <div class="timeline-shell plan-vertical-shell">
       <div class="timeline-head">
         <span class="section-title">Planned timeline</span>
-        <span class="subtle">Drag to move · resize edges · 5-min steps</span>
+        <span class="timeline-tools"><span class="subtle">Drag to move · resize edges · 5-min steps</span><button class="small" type="button" onclick="shiftRemainingFromNow()">Shift remaining</button></span>
       </div>
       <div id="planVertical" class="plan-vertical" aria-label="Daily planned timeline">
         <div id="planHourMarks"></div>
@@ -724,7 +741,7 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
     <div class="review-timeline-shell">
       <div class="review-title-row">
         <span class="section-title">What actually happened</span>
-        <div class="review-actions"><button class="small" onclick="openActivity()"><span aria-hidden="true">＋</span> Activity</button><button class="small" onclick="openBreak()"><span aria-hidden="true">◷</span> Break</button></div>
+        <div class="review-actions"><button class="small" onclick="openActivityFromNow()">Now</button><button class="small" onclick="openActivity()"><span aria-hidden="true">＋</span> Activity</button><button class="small" onclick="openBreak()"><span aria-hidden="true">◷</span> Break</button></div>
       </div>
       <div class="timeline-range" id="reviewRange"></div>
       <div class="subtle" style="margin-bottom:8px">Planned tasks stay on the left. Tap an empty time on the right to record what happened.</div>
@@ -752,7 +769,7 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
       <div id="categoryTotals" class="category-totals"></div>
     </details>
 
-    <div class="review-footer"><button class="primary upload-button" onclick="uploadDay()"><span aria-hidden="true">↑</span> Upload review to Sheets</button></div>
+    <div class="review-footer"><button class="small carry-button" type="button" onclick="carryNotDoneToTomorrow()">Carry not-done to tomorrow</button><button class="primary upload-button" onclick="uploadDay()"><span aria-hidden="true">↑</span> Upload review to Sheets</button></div>
   </section>
 
   <div class="status-row"><div id="status" class="status" role="status" aria-live="polite"></div><button id="undoAction" class="undo-action" type="button" onclick="undoLastAction()" hidden>↶ Undo</button></div>
@@ -830,15 +847,40 @@ function fmt(t){const n=minutes(t),h=Math.floor(n/60),m=n%60;return `${(h%12)||1
 function duration(a,b){return Math.max(0,minutes(b)-minutes(a))}
 function fmtDuration(n){const h=Math.floor(n/60),m=n%60;return h?`${h}h${m?` ${m}m`:''}`:`${m}m`}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function findFreeSlotForPlan(plan,dur,preferred=null){
+  const start=minutes(plan.wake||'04:10'),end=minutes(plan.bed||'21:30');
+  let cursor=Math.max(start,Math.ceil((preferred??start)/5)*5);
+  const sorted=[...(plan.items||[])].sort((a,b)=>minutes(a.start)-minutes(b.start));
+  for(const item of sorted){
+    const a=minutes(item.start),b=minutes(item.end);
+    if(b<=cursor)continue;
+    if(cursor+dur<=a)break;
+    cursor=b;
+  }
+  return cursor+dur<=end?cursor:null;
+}
+function applyRecurringTasks(key,plan){
+  const day=WEEK[parseDate(key).getDay()],scheduled=new Set(plan.items.map(t=>t.libraryId).filter(Boolean));
+  let changed=false;
+  db.tasks.filter(t=>(t.recurrenceDays||[]).includes(day)&&!scheduled.has(t.id)).forEach(task=>{
+    const dur=Math.max(5,Math.round((Number(task.duration)||30)/5)*5),start=findFreeSlotForPlan(plan,dur);
+    if(start===null)return;
+    plan.items.push({id:uid(),libraryId:task.id,name:task.name,category:task.category,start:timeStr(start),end:timeStr(start+dur),completed:null,recurring:true});
+    scheduled.add(task.id);changed=true;
+  });
+  if(changed)plan.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
+  return changed;
+}
 function dayPlan(){
   if(!db.plans[dateKey]){
     const d=parseDate(dateKey),tpl=db.templates[WEEK[d.getDay()]];
     db.plans[dateKey]=tpl?JSON.parse(JSON.stringify(tpl)):{wake:'04:10',bed:'21:30',items:[]};
     db.plans[dateKey].items=(db.plans[dateKey].items||[]).map(t=>({...t,id:uid(),completed:null}));
-    persist();
   }
   const p=db.plans[dateKey];
   p.wake=p.wake||'04:10';p.bed=p.bed||'21:30';p.items=p.items||[];
+  if(applyRecurringTasks(dateKey,p))persist();
+  else if(!db.plans[dateKey].__initialized){db.plans[dateKey].__initialized=true;persist()}
   return p;
 }
 function dayActual(){
@@ -887,7 +929,7 @@ function renderPlan(){
     const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
     block.className='plan-task-block'+((b-a)<=30?' is-short':'')+(selectedPlanTaskId===t.id?' is-selected':'');block.style.top=((a-start)*PX_PER_MIN)+'px';
     block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'52';block.style.borderLeftColor=c.color;
-    block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
+    block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${t.locked?'🔒 ':''}${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}${t.locked?' · FIXED':''}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
     block.addEventListener('pointerdown',ev=>{document.querySelectorAll('.plan-task-block.is-selected').forEach(el=>el.classList.remove('is-selected'));selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
     block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
     blocks.appendChild(block);
@@ -896,6 +938,9 @@ function renderPlan(){
   document.getElementById('allocated').textContent=fmtDuration(allocated);
   document.getElementById('openTime').textContent=fmtDuration(Math.max(0,span-allocated));
   document.getElementById('scheduledCount').textContent=`${items.length} ${items.length===1?'task':'tasks'} planned`;
+  const buffer=Math.max(30,Math.round(span*.15/5)*5),open=Math.max(0,span-allocated),warning=document.getElementById('workloadWarning');
+  warning.hidden=open>=buffer;
+  warning.textContent=open<buffer?`Tight plan: only ${fmtDuration(open)} remains open. Keep about ${fmtDuration(buffer)} free for delays and transitions.`:'';
   document.getElementById('planEmptyNote').style.display=items.length?'none':'block';
   timeline.onclick=ev=>{
     if(ev.target.closest('.plan-task-block'))return;
@@ -1019,6 +1064,7 @@ function endPoolDrag(ev){
 function beginPlanDrag(ev,id){
   if(ev.button!==undefined&&ev.button!==0)return;
   const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
+  if(t.locked){setStatus('This task is locked. Unlock it in Edit before moving it.','error');return}
   ev.preventDefault();
   const edge=ev.target.closest('.resize-handle');
   drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',x:ev.clientX,y:ev.clientY,lastY:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false,before:JSON.stringify(db),pending:ev.pointerType==='touch',scrolling:false};
@@ -1059,6 +1105,30 @@ function endPlanDrag(){
   const moved=!!drag?.moved;
   if(moved){pushUndoSnapshot(drag.before,'Move or resize task');persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
   drag=null;
+}
+function shiftTasksAfter(cutoff,delta,ask=true){
+  const p=dayPlan(),moving=p.items.filter(t=>minutes(t.start)>=cutoff&&t.completed!==true&&!t.locked);
+  if(!moving.length){setStatus('No movable tasks remain after that time.','error');return false}
+  if(ask&&!confirm(`Shift ${moving.length} remaining task(s) by ${fmtDuration(delta)}? Locked tasks will stay fixed.`))return false;
+  const before=JSON.stringify(db),updates=moving.map(t=>({task:t,start:minutes(t.start)+delta,end:minutes(t.end)+delta}));
+  if(updates.some(x=>x.start<minutes(p.wake)||x.end>minutes(p.bed))){setStatus('Cannot shift: the new times would extend past bedtime.','error');return false}
+  const proposed=p.items.map(t=>{const u=updates.find(x=>x.task.id===t.id);return u?{...t,start:timeStr(u.start),end:timeStr(u.end)}:t});
+  for(let i=0;i<proposed.length;i++)for(let j=i+1;j<proposed.length;j++){
+    if(minutes(proposed[i].start)<minutes(proposed[j].end)&&minutes(proposed[i].end)>minutes(proposed[j].start)){
+      setStatus('Cannot shift: a fixed or other task would overlap. Unlock or move it first.','error');return false;
+    }
+  }
+  pushUndoSnapshot(before,'Shift remaining tasks');
+  updates.forEach(u=>{u.task.start=timeStr(u.start);u.task.end=timeStr(u.end)});
+  p.items.sort((a,b)=>minutes(a.start)-minutes(b.start));persist();renderPlan();setStatus(`Shifted ${moving.length} task(s). Locked tasks stayed fixed.`,'ok');return true;
+}
+function shiftRemainingFromNow(){
+  const raw=prompt('How many minutes should remaining tasks move? Use a positive number in 5-minute steps.','30');
+  if(raw===null)return;
+  const delta=Number(raw);
+  if(!Number.isInteger(delta)||delta<=0||delta%5){setStatus('Enter a positive number in 5-minute steps.','error');return}
+  const now=new Date(),cutoff=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
+  shiftTasksAfter(cutoff,delta,true);
 }
 function validNoOverlap(item,items){
   return !items.some(o=>o.id!==item.id&&minutes(item.start)<minutes(o.end)&&minutes(item.end)>minutes(o.start));
@@ -1137,7 +1207,10 @@ function openPoolTask(id=null){
         <button class="duration-chip ${isCustom?'active':''}" type="button" data-custom-duration onclick="showCustomDuration()">Custom</button>
       </div>
       <input id="fDuration" class="custom-duration" type="number" min="5" step="5" value="${selectedDuration}" ${isCustom?'':'hidden'} placeholder="Minutes">
-    </div>`;
+    </div>
+    <fieldset class="recurrence-field"><legend>Repeat on</legend><div class="recurrence-days">
+      ${WEEK.slice(1).concat(WEEK[0]).map(day=>`<label><input type="checkbox" data-rec-day value="${day}" ${(t.recurrenceDays||[]).includes(day)?'checked':''}> ${day.slice(0,3)}</label>`).join('')}
+    </div><small>Leave all days unchecked for a one-time task.</small></fieldset>`;
   document.getElementById('modalBack').classList.add('open');
   setTimeout(()=>document.getElementById('fName')?.focus(),40);
 }
@@ -1175,7 +1248,8 @@ function openTask(id=null,preferredStart=null){
     <label class="field full">Category<select id="fCat">${cats}</select></label>
     <label class="field">Start<input id="fStart" type="time" step="300" value="${t.start}"></label>
     <label class="field">End<input id="fEnd" type="time" step="300" value="${t.end}"></label>
-    <div class="field full time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>`;
+    <div class="field full time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>
+    <label class="field full lock-field"><input id="fLocked" type="checkbox" ${t.locked?'checked':''}> Lock this task (fixed commitment)</label>`;
   document.getElementById('modalBack').classList.add('open');
   setTimeout(()=>document.getElementById('fName')?.focus(),40);
 }
@@ -1226,6 +1300,12 @@ function updateActivityPreview(manual=false){
 function openBreak(preferredStart=null){
   openActivity(null,preferredStart,{name:'Break',category:'rest',duration:15});
 }
+function openActivityFromNow(){
+  const now=new Date(),current=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
+  const p=dayPlan(),start=Math.max(minutes(p.wake),current);
+  if(start>=minutes(p.bed)){setStatus('Current time is outside your wake-up / bedtime window.','error');return}
+  openActivity(null,start,{duration:30});
+}
 function openPlannedActivity(id){
   const planned=dayPlan().items.find(t=>t.id===id);if(!planned)return;
   const actual=dayActual().items.find(a=>a.plannedId===id);
@@ -1247,11 +1327,12 @@ function saveModal(){
   const p=dayPlan();
   if(modalMode==='poolTask'){
     const d=Math.max(5,Math.round((Number(document.getElementById('fDuration').value)||30)/5)*5);
+    const recurrenceDays=[...document.querySelectorAll('[data-rec-day]:checked')].map(el=>el.value);
     const existing=db.tasks.find(t=>t.id===modalId);
-    if(existing)Object.assign(existing,{name,category,duration:d});else db.tasks.push({id:uid(),name,category,duration:d});
+    if(existing)Object.assign(existing,{name,category,duration:d,recurrenceDays});else db.tasks.push({id:uid(),name,category,duration:d,recurrenceDays});
   }else if(modalMode==='task'){
     const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
-    const existing=p.items.find(x=>x.id===modalId),next={id:modalId||uid(),name,category,start:s,end:e,completed:existing?.completed??null};
+    const existing=p.items.find(x=>x.id===modalId),next={id:modalId||uid(),name,category,start:s,end:e,completed:existing?.completed??null,locked:document.getElementById('fLocked').checked,libraryId:existing?.libraryId};
     if(!validRange(s,e,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That time is outside your day or overlaps another task.','error');return}
     pushUndoSnapshot(JSON.stringify(db),existing?'Edit planned task':'Add planned task');
     if(existing)Object.assign(existing,next);else p.items.push(next);
@@ -1321,6 +1402,30 @@ function renderVerticalTimeline(items,p,plannedItems){
     const chosen=Math.max(start,Math.min(end-5,Math.round((start+offset/PX_PER_MIN)/5)*5));
     openActivity(null,chosen);
   };
+}
+function carryNotDoneToTomorrow(){
+  const source=dayPlan(),pending=source.items.filter(t=>t.completed===false&&!t.carriedTo);
+  if(!pending.length){setStatus('No tasks marked Not done are waiting to carry.','error');return}
+  const tomorrow=new Date(parseDate(dateKey));tomorrow.setDate(tomorrow.getDate()+1);
+  const key=localDate(tomorrow),day=WEEK[tomorrow.getDay()];
+  let target=db.plans[key];
+  if(!target){const tpl=db.templates[day];target=tpl?JSON.parse(JSON.stringify(tpl)):{wake:source.wake,bed:source.bed,items:[]};target.items=(target.items||[]).map(t=>({...t,id:uid(),completed:null}));db.plans[key]=target}
+  target.wake=target.wake||source.wake;target.bed=target.bed||source.bed;target.items=target.items||[];
+  const before=JSON.stringify(db),moved=[],pool=[];
+  pending.forEach(t=>{
+    const dur=duration(t.start,t.end),start=findFreeSlotForPlan(target,dur);
+    if(start===null){pool.push(t);return}
+    target.items.push({id:uid(),libraryId:t.libraryId||null,name:t.name,category:t.category,start:timeStr(start),end:timeStr(start+dur),completed:null,carriedFrom:dateKey,locked:false});
+    t.carriedTo=key;moved.push(t.name);
+  });
+  if(pool.length)pool.forEach(t=>{
+    if(!db.tasks.some(x=>x.id===t.libraryId)&&!db.tasks.some(x=>x.name===t.name&&x.category===t.category))
+      db.tasks.push({id:uid(),name:t.name,category:t.category,duration:duration(t.start,t.end)});
+    t.carriedTo='pool:'+key;
+  });
+  if(!moved.length&&!pool.length){setStatus('Nothing could be carried forward.','error');return}
+  pushUndoSnapshot(before,'Carry tasks forward');target.items.sort((a,b)=>minutes(a.start)-minutes(b.start));persist();render();
+  setStatus(`Carried ${moved.length} task(s) into ${day}; ${pool.length} returned to the Task Pool.`,'ok');
 }
 function renderCategoryTotals(items){
   const totals={};items.forEach(a=>totals[a.category]=(totals[a.category]||0)+duration(a.start,a.end));
