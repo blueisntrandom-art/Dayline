@@ -593,6 +593,46 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
 .review-stats span:nth-child(2){border-bottom:3px solid #8be4a2}
 .review-stats span:nth-child(3){border-bottom:3px solid #f08a8a}
 .review-stats span:nth-child(4){border-bottom:3px solid #f2c66d}
+
+/* Phase 1 · Core workflow usability */
+.pool-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;background:transparent!important;border:0!important;padding:4px 0!important;box-shadow:none!important;color:var(--text)}
+.pool-toggle .section-title{display:flex;align-items:center;gap:8px}
+.pool-toggle b{font-size:12px;color:var(--good);background:#9be0a820;padding:2px 8px;border-radius:20px}
+.pool-chevron{font-size:18px;transition:transform .18s}
+.taskpool.collapsed .pool-chevron{transform:rotate(180deg)}
+.taskpool.collapsed .pool-body{display:none}
+.taskpool.collapsed{padding-bottom:10px}
+.pool-body{min-width:0}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.undo-action{flex:0 0 auto;min-height:36px;padding:6px 12px;border:1px solid #8be4a2;color:#b9f5c5;background:#193528;border-radius:10px;font-weight:700}
+.undo-action[hidden]{display:none}
+.time-nudges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.time-nudges span{width:100%;font-size:11px;color:var(--muted)}
+.time-nudges button{min-height:34px;padding:5px 10px;font-size:12px}
+.plan-task-block .resize-handle{opacity:0;pointer-events:none}
+.plan-task-block.is-selected .resize-handle{opacity:1;pointer-events:auto}
+.plan-task-block.is-short{min-height:24px;padding:3px 9px;gap:0}
+.plan-task-block.is-short strong{font-size:12px;line-height:1.05}
+.plan-task-block.is-short small{font-size:9px;line-height:1.05;opacity:.88}
+.plan-task-block.is-short .plan-task-meta{display:none}
+.plan-task-block.is-short .resize-handle{height:6px}
+.plan-task-block.is-short .resize-handle:after{width:23px;height:2px;top:2px}
+.timeline-key{grid-template-columns:42fr 58fr}
+.planned-block{width:calc(42% - 65px)}
+.actual-block{left:calc(42% + 3px)}
+.unrecorded-block{position:absolute;left:calc(42% + 3px);right:0;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #d4b56b55;border-radius:7px;background:#d4b56b0b;color:#d9c48f;font-size:10px;padding:2px 4px;overflow:hidden}
+.actual-block,.planned-block{z-index:2}
+@media(max-width:600px){
+ .pool-toggle .section-title{font-size:16px}
+ .pool-toggle b{font-size:11px}
+ .time-nudges button{min-height:40px;flex:1}
+ .plan-task-block.is-short{padding:2px 7px}
+ .plan-task-block.is-short strong{font-size:11px}
+ .plan-task-block.is-short small{font-size:8px}
+ .planned-block{width:calc(42% - 69px)}
+ .actual-block{left:calc(42% + 5px)}
+ .unrecorded-block{left:calc(42% + 5px);font-size:9px}
+}
 </style>
 </head>
 <body class="view-plan">
@@ -633,14 +673,16 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
         <div id="planEmptyNote" class="plan-empty-hint">Tap an open time to add a task.</div>
       </div>
     </div>
-    <div class="taskpool plan-pool">
+    <section class="taskpool plan-pool collapsed" id="planPool">
       <div class="pool-head">
-        <span class="section-title">Unassigned Tasks</span>
+        <button class="pool-toggle" type="button" onclick="toggleTaskPool('planPool')"><span class="section-title">Unassigned Tasks <b id="poolCountPlan">0</b></span><span class="pool-chevron" aria-hidden="true">⌃</span></button>
         <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> Add Task</button>
       </div>
-      <div class="subtle pool-hint">Drag a task into any free time slot, or tap to place it.</div>
-      <div id="poolList" class="chips"></div>
-    </div>
+      <div class="pool-body">
+        <div class="subtle pool-hint">Drag a task into any free time slot, or tap to place it.</div>
+        <div id="poolList" class="chips"></div>
+      </div>
+    </section>
     <details class="details-row">
       <summary>Weekday templates</summary>
       <div class="template-controls">
@@ -676,14 +718,16 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
       </div>
     </div>
 
-    <div class="taskpool review-pool">
+    <section class="taskpool review-pool collapsed" id="reviewPool">
       <div class="pool-head">
-        <span class="section-title">Task Pool <span class="subtle">(Unassigned)</span></span>
+        <button class="pool-toggle" type="button" onclick="toggleTaskPool('reviewPool')"><span class="section-title">Task Pool <span class="subtle">(Unassigned)</span> <b id="poolCountReview">0</b></span><span class="pool-chevron" aria-hidden="true">⌃</span></button>
         <button class="small add-button" onclick="openPoolTask()"><span aria-hidden="true">＋</span> Add Task</button>
       </div>
-      <div class="subtle pool-hint">Drag onto the Actual column, or tap to record now.</div>
-      <div id="poolListReview" class="chips"></div>
-    </div>
+      <div class="pool-body">
+        <div class="subtle pool-hint">Drag onto the Actual column, or tap to record now.</div>
+        <div id="poolListReview" class="chips"></div>
+      </div>
+    </section>
 
     <details class="review-details">
       <summary>Time by category</summary>
@@ -693,7 +737,7 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
     <div class="review-footer"><button class="primary upload-button" onclick="uploadDay()"><span aria-hidden="true">↑</span> Upload review to Sheets</button></div>
   </section>
 
-  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div class="status-row"><div id="status" class="status" role="status" aria-live="polite"></div><button id="undoAction" class="undo-action" type="button" onclick="undoLastAction()" hidden>↶ Undo</button></div>
   <details class="config">
     <summary>Google Sheets connection</summary>
     <div class="config-body">
@@ -735,7 +779,7 @@ const LEGACY_CATEGORY_IDS={spiritual:'sadhana',academic:'college',project:'skill
 const WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const PX_PER_MIN=1.15;
 let db=loadDB(),dateKey=localDate(new Date()),view='plan',drag=null,poolDrag=null,suppressSegmentClickUntil=0,suppressChipClickUntil=0;
-let modalMode=null,modalId=null,modalExtra={};
+let modalMode=null,modalId=null,modalExtra={},undoStack=[],selectedPlanTaskId=null;
 
 function loadDB(){
   try{
@@ -823,10 +867,10 @@ function renderPlan(){
   const items=[...p.items].sort((a,b)=>minutes(a.start)-minutes(b.start));
   items.forEach(t=>{
     const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
-    block.className='plan-task-block';block.style.top=((a-start)*PX_PER_MIN)+'px';
+    block.className='plan-task-block'+((b-a)<=30?' is-short':'')+(selectedPlanTaskId===t.id?' is-selected':'');block.style.top=((a-start)*PX_PER_MIN)+'px';
     block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'52';block.style.borderLeftColor=c.color;
     block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
-    block.addEventListener('pointerdown',ev=>beginPlanDrag(ev,t.id));
+    block.addEventListener('pointerdown',ev=>{selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
     block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
     blocks.appendChild(block);
   });
@@ -843,9 +887,23 @@ function renderPlan(){
   };
   renderTaskChips();
 }
+function pushUndoSnapshot(snapshot,label){
+  undoStack.push({snapshot,label});if(undoStack.length>20)undoStack.shift();
+  const button=document.getElementById('undoAction');if(button){button.hidden=false;button.textContent='↶ Undo '+label.toLowerCase()}
+}
+function undoLastAction(){
+  const last=undoStack.pop();if(!last)return;
+  try{db=JSON.parse(last.snapshot);persist();render();setStatus('Undid: '+last.label+'.','ok')}
+  catch(e){setStatus('Could not undo that change.','error')}
+  const button=document.getElementById('undoAction');if(button){button.hidden=!undoStack.length;button.textContent='↶ Undo'}
+}
+function toggleTaskPool(id){const pool=document.getElementById(id);if(pool)pool.classList.toggle('collapsed')}
 function renderTaskChips(){
   const scheduled=new Set(dayPlan().items.map(t=>t.libraryId).filter(Boolean));
   const available=db.tasks.filter(t=>!scheduled.has(t.id));
+  const planCount=document.getElementById('poolCountPlan'),reviewCount=document.getElementById('poolCountReview');
+  if(planCount)planCount.textContent=available.length;
+  if(reviewCount)reviewCount.textContent=available.length;
   ['poolList','poolListReview'].forEach(poolId=>{
     const pool=document.getElementById(poolId);if(!pool)return;
     if(!available.length){pool.innerHTML='<div class="empty-pool">No unassigned tasks.</div>';return}
@@ -890,7 +948,7 @@ function poolDropStart(ev){
   if(view==='review'){
     const review=target.closest('#actualTimeline');if(!review)return null;
     const rect=review.getBoundingClientRect();
-    if(ev.clientX<rect.left+rect.width*.5)return null;
+    if(ev.clientX<rect.left+rect.width*.42)return null;
     const offset=Math.max(0,Math.min(rect.height,ev.clientY-rect.top));
     const start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round((minutes(p.wake)+offset/PX_PER_MIN)/5)*5));
     const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
@@ -909,8 +967,14 @@ function updatePoolDrop(ev){
   return drop;
 }
 function clearPoolDrop(){document.querySelectorAll('.plan-drop-ghost,.actual-drop-ghost').forEach(el=>el.remove())}
+function autoScrollDuringDrag(ev){
+  const edge=76,speed=14;
+  if(ev.clientY<edge)window.scrollBy(0,-speed);
+  else if(ev.clientY>window.innerHeight-edge)window.scrollBy(0,speed);
+}
 function movePoolDrag(ev){
   if(!poolDrag||ev.pointerId!==poolDrag.pointerId)return;
+  autoScrollDuringDrag(ev);
   if(!poolDrag.active&&Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)<7)return;
   poolDrag.active=true;poolDrag.chip.closest('.task-chip')?.classList.add('is-dragging');ev.preventDefault();updatePoolDrop(ev);
 }
@@ -930,13 +994,14 @@ function beginPlanDrag(ev,id){
   const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
   ev.preventDefault();
   const edge=ev.target.closest('.resize-handle');
-  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',y:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false};
+  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',y:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false,before:JSON.stringify(db)};
   document.addEventListener('pointermove',movePlanDrag,{passive:false});
   document.addEventListener('pointerup',endPlanDrag,{once:true});
   document.addEventListener('pointercancel',endPlanDrag,{once:true});
 }
 function movePlanDrag(ev){
   if(!drag)return;
+  autoScrollDuringDrag(ev);
   const delta=Math.round(((ev.clientY-drag.y)/PX_PER_MIN)/5)*5;
   if(Math.abs(delta)<5&&!drag.moved)return;
   drag.moved=true;ev.preventDefault();
@@ -956,7 +1021,7 @@ function movePlanDrag(ev){
 function endPlanDrag(){
   document.removeEventListener('pointermove',movePlanDrag);document.removeEventListener('pointercancel',endPlanDrag);
   const moved=!!drag?.moved;
-  if(moved){persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
+  if(moved){pushUndoSnapshot(drag.before,'Move or resize task');persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
   drag=null;
 }
 function validNoOverlap(item,items){
@@ -979,6 +1044,7 @@ function placeTask(id){
   const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
   const start=nextFreeStart(minutes(p.wake),d,p.items,minutes(p.bed));
   if(start===null){setStatus('No free slot left for this task.','error');return}
+  pushUndoSnapshot(JSON.stringify(db),'Place task');
   p.items.push({id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(start),end:timeStr(start+d),completed:null});
   persist();renderPlan();setStatus('Placed on the timeline.','ok');
 }
@@ -995,6 +1061,7 @@ function placeActualTaskAt(id,start){
   const a=Math.round(start/5)*5,b=a+d;
   const next={id:uid(),name:lib.name,category:lib.category,start:timeStr(a),end:timeStr(b)};
   if(!validRange(next.start,next.end,p.wake,p.bed)||actual.items.some(x=>minutes(next.start)<minutes(x.end)&&minutes(next.end)>minutes(x.start))){setStatus('That actual time is already occupied.','error');return}
+  pushUndoSnapshot(JSON.stringify(db),'Add actual activity');
   actual.items.push(next);actual.items.sort((x,y)=>minutes(x.start)-minutes(y.start));
   persist();renderReview();setStatus('Added to actual activities.','ok');
 }
@@ -1003,6 +1070,7 @@ function scheduleTaskAt(id,start){
   const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5),s=Math.round(start/5)*5,e=s+d;
   const next={id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(s),end:timeStr(e),completed:null};
   if(!validRange(next.start,next.end,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That spot is already occupied.','error');return}
+  pushUndoSnapshot(JSON.stringify(db),'Schedule task');
   p.items.push(next);persist();renderPlan();setStatus('Task added to the timeline.','ok');
 }
 function unassignTask(id){
@@ -1046,6 +1114,12 @@ function showCustomDuration(){
   document.querySelectorAll('.duration-chip').forEach(button=>button.classList.toggle('active',button.hasAttribute('data-custom-duration')));
   setTimeout(()=>input.focus(),0);
 }
+function shiftModalTime(delta){
+  const start=document.getElementById('fStart'),end=document.getElementById('fEnd');if(!start||!end)return;
+  const nextStart=minutes(start.value)+delta,nextEnd=minutes(end.value)+delta;
+  if(nextStart<0||nextEnd>1439){setStatus('That adjustment is outside the day.','error');return}
+  start.value=timeStr(nextStart);end.value=timeStr(nextEnd);updateActivityPreview();
+}
 
 /* Compact task editor */
 function openTask(id=null,preferredStart=null){
@@ -1063,7 +1137,8 @@ function openTask(id=null,preferredStart=null){
     <label class="field full">Task name<input id="fName" value="${escapeHtml(t?.name||'')}" placeholder="e.g. DSP study" autocomplete="off"></label>
     <label class="field full">Category<select id="fCat">${cats}</select></label>
     <label class="field">Start<input id="fStart" type="time" step="300" value="${t.start}"></label>
-    <label class="field">End<input id="fEnd" type="time" step="300" value="${t.end}"></label>`;
+    <label class="field">End<input id="fEnd" type="time" step="300" value="${t.end}"></label>
+    <div class="field full time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>`;
   document.getElementById('modalBack').classList.add('open');
   setTimeout(()=>document.getElementById('fName')?.focus(),40);
 }
@@ -1092,7 +1167,9 @@ function openActivity(id=null,preferredStart=null,preset=null){
     <details class="advanced-time"><summary>Adjust exact time</summary><div class="time-fields">
       <label class="field">Start<input id="fStart" type="time" step="300" value="${timeStr(start)}" onchange="updateActivityPreview(true)"></label>
       <label class="field">End<input id="fEnd" type="time" step="300" value="${timeStr(end)}" onchange="updateActivityPreview(true)"></label>
-    </div></details>`;
+    </div>
+      <div class="time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>
+    </details>`;
   document.getElementById('modalBack').classList.add('open');
   setTimeout(()=>document.getElementById('fName')?.focus(),40);
 }
@@ -1139,6 +1216,7 @@ function saveModal(){
     const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
     const existing=p.items.find(x=>x.id===modalId),next={id:modalId||uid(),name,category,start:s,end:e,completed:existing?.completed??null};
     if(!validRange(s,e,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That time is outside your day or overlaps another task.','error');return}
+    pushUndoSnapshot(JSON.stringify(db),existing?'Edit planned task':'Add planned task');
     if(existing)Object.assign(existing,next);else p.items.push(next);
   }else if(modalMode==='activity'){
     const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
@@ -1147,6 +1225,7 @@ function saveModal(){
     const actual=dayActual();
     if(!validRange(s,e,p.wake,p.bed)){setStatus('Check the activity time and your wake-up / bedtime.','error');return}
     if(actual.items.some(x=>x.id!==modalId&&minutes(s)<minutes(x.end)&&minutes(e)>minutes(x.start))){setStatus('This overlaps another recorded activity.','error');return}
+    pushUndoSnapshot(JSON.stringify(db),modalId?'Edit actual activity':'Add actual activity');
     if(modalId){const ix=actual.items.findIndex(x=>x.id===modalId);if(ix>=0)actual.items[ix]=next}
     else actual.items.push(next);
     actual.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
@@ -1181,13 +1260,24 @@ function renderVerticalTimeline(items,p,plannedItems){
     line.className='hour-line';line.style.top=top+'px';
     marks.appendChild(label);marks.appendChild(line);
   }
+  let gapCursor=start;
+  const actualSorted=[...items].sort((a,b)=>minutes(a.start)-minutes(b.start));
+  const addGap=(gapStart,gapEnd)=>{
+    if(gapEnd-gapStart<15)return;
+    const gap=document.createElement('div');gap.className='unrecorded-block';
+    gap.style.top=((gapStart-start)*PX_PER_MIN)+'px';gap.style.height=Math.max(18,(gapEnd-gapStart)*PX_PER_MIN)+'px';
+    if(gapEnd-gapStart>=30)gap.textContent='Unrecorded · '+fmtDuration(gapEnd-gapStart);
+    blocks.appendChild(gap);
+  };
+  actualSorted.forEach(a=>{const aStart=minutes(a.start),aEnd=minutes(a.end);if(aStart>gapCursor)addGap(gapCursor,aStart);gapCursor=Math.max(gapCursor,aEnd)});
+  if(gapCursor<end)addGap(gapCursor,end);
   [...plannedItems].sort((a,b)=>minutes(a.start)-minutes(b.start)).forEach(t=>{
     const s=minutes(t.start),e=minutes(t.end),c=cat(t.category),block=document.createElement('div');
     block.className=`planned-block${t.completed===true?' is-done':''}${t.completed===false?' is-not-done':''}`;
     block.style.top=((s-start)*PX_PER_MIN)+'px';block.style.height=Math.max(42,(e-s)*PX_PER_MIN)+'px';block.style.borderLeftColor=c.color;
     block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><div class="planned-actions"><button class="outcome-done ${t.completed===true?'chosen':''}" title="Mark done" aria-label="Mark ${escapeHtml(t.name)} done" onclick="event.stopPropagation();setOutcome('${t.id}',true)">✓</button><button class="outcome-left ${t.completed===false?'chosen':''}" title="Mark not done" aria-label="Mark ${escapeHtml(t.name)} not done" onclick="event.stopPropagation();setOutcome('${t.id}',false)">×</button></div>`;
     block.title='Tap to record what actually happened';
-    block.addEventListener('click',()=>openPlannedActivity('${t.id}'));
+    block.addEventListener('click',()=>openPlannedActivity(t.id));
     blocks.appendChild(block);
   });
   items.forEach(a=>{
@@ -1214,14 +1304,15 @@ function renderCategoryTotals(items){
 function setOutcome(id,value){
   const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
   if(!value){
+    pushUndoSnapshot(JSON.stringify(db),'Mark task not done');
     t.completed=false;
-    // Remove only an auto-created mirror; preserve manually recorded actual work.
+    // Remove only an auto-created mirror; preserve manually recorded actual work;
     dayActual().items=dayActual().items.filter(a=>!(a.plannedId===id&&a.fromPlanOutcome));
     persist();renderReview();setStatus('Marked not done.','ok');return;
   }
   // A Done decision must not imply the task happened at its planned time.
   const linked=dayActual().items.find(a=>a.plannedId===id);
-  if(linked){t.completed=true;persist();renderReview();setStatus('Linked actual activity marked done.','ok');return;}
+  if(linked){pushUndoSnapshot(JSON.stringify(db),'Mark task done');t.completed=true;persist();renderReview();setStatus('Linked actual activity marked done.','ok');return;}
   openActivity(null,minutes(t.start),{
     name:t.name,category:t.category,start:t.start,end:t.end,plannedId:id
   });
