@@ -611,12 +611,12 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
 .time-nudges button{min-height:34px;padding:5px 10px;font-size:12px}
 .plan-task-block .resize-handle{opacity:0;pointer-events:none}
 .plan-task-block.is-selected .resize-handle{opacity:1;pointer-events:auto}
-.plan-task-block.is-short{min-height:24px;padding:3px 9px;gap:0}
-.plan-task-block.is-short strong{font-size:12px;line-height:1.05}
-.plan-task-block.is-short small{font-size:9px;line-height:1.05;opacity:.88}
+.plan-task-block.is-short{min-height:24px;padding:2px 8px;gap:5px;flex-direction:row;align-items:center;justify-content:flex-start}
+.plan-task-block.is-short strong{font-size:11px;line-height:1;flex:1;min-width:0}
+.plan-task-block.is-short small{font-size:8px;line-height:1;opacity:.9;flex:0 0 auto}
 .plan-task-block.is-short .plan-task-meta{display:none}
-.plan-task-block.is-short .resize-handle{height:6px}
-.plan-task-block.is-short .resize-handle:after{width:23px;height:2px;top:2px}
+.plan-task-block.is-short .resize-handle{height:5px}
+.plan-task-block.is-short .resize-handle:after{width:22px;height:2px;top:1px}
 .timeline-key{grid-template-columns:42fr 58fr}
 .planned-block{width:calc(42% - 65px)}
 .actual-block{left:calc(42% + 3px)}
