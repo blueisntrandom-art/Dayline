@@ -633,6 +633,10 @@ input,select{background:#172426;border-color:#405356;color:var(--text)}
  .actual-block{left:calc(42% + 5px)}
  .unrecorded-block{left:calc(42% + 5px);font-size:9px}
 }
+
+/* Long-press to drag on touch; vertical finger movement scrolls the page. */
+.plan-task-block{touch-action:none}
+.task-chip .place-chip{touch-action:pan-x}
 </style>
 </head>
 <body class="view-plan">
@@ -927,8 +931,9 @@ function renderTaskChips(){
 }
 function beginPoolDrag(ev,id){
   if(ev.button!==undefined&&ev.button!==0)return;
-  poolDrag={id,pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,active:false,chip:ev.currentTarget};
+  poolDrag={id,pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,lastY:ev.clientY,active:false,pending:ev.pointerType==='touch',scrolling:false,chip:ev.currentTarget};
   ev.currentTarget.setPointerCapture?.(ev.pointerId);
+  if(poolDrag.pending)poolDrag.holdTimer=setTimeout(()=>{if(poolDrag?.pending){poolDrag.pending=false;poolDrag.active=false;poolDrag.y=poolDrag.lastY}},280);
   document.addEventListener('pointermove',movePoolDrag,{passive:false});
   document.addEventListener('pointerup',endPoolDrag,{once:true});
   document.addEventListener('pointercancel',endPoolDrag,{once:true});
@@ -974,6 +979,12 @@ function autoScrollDuringDrag(ev){
 }
 function movePoolDrag(ev){
   if(!poolDrag||ev.pointerId!==poolDrag.pointerId)return;
+  if(poolDrag.pending){
+    if(Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)>8){
+      clearTimeout(poolDrag.holdTimer);poolDrag.pending=false;poolDrag.scrolling=true;suppressChipClickUntil=Date.now()+500;
+    }else return;
+  }
+  if(poolDrag.scrolling){window.scrollBy(0,poolDrag.lastY-ev.clientY);poolDrag.lastY=ev.clientY;return}
   autoScrollDuringDrag(ev);
   if(!poolDrag.active&&Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)<7)return;
   poolDrag.active=true;poolDrag.chip.closest('.task-chip')?.classList.add('is-dragging');ev.preventDefault();updatePoolDrop(ev);
@@ -981,8 +992,10 @@ function movePoolDrag(ev){
 function endPoolDrag(ev){
   document.removeEventListener('pointermove',movePoolDrag);document.removeEventListener('pointercancel',endPoolDrag);
   if(!poolDrag||ev.pointerId!==poolDrag.pointerId){poolDrag=null;clearPoolDrop();return}
-  const moving=poolDrag.active,drop=moving?updatePoolDrop(ev):null,id=poolDrag.id;
+  clearTimeout(poolDrag.holdTimer);
+  const moving=poolDrag.active,drop=moving?updatePoolDrop(ev):null,id=poolDrag.id,scrolled=poolDrag.scrolling;
   poolDrag.chip.closest('.task-chip')?.classList.remove('is-dragging');clearPoolDrop();poolDrag=null;
+  if(scrolled){suppressChipClickUntil=Date.now()+500;return}
   if(moving){
     suppressChipClickUntil=Date.now()+400;
     if(!drop){setStatus('Drop into an open time slot.','error');return}
@@ -994,13 +1007,20 @@ function beginPlanDrag(ev,id){
   const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
   ev.preventDefault();
   const edge=ev.target.closest('.resize-handle');
-  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',y:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false,before:JSON.stringify(db)};
+  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',x:ev.clientX,y:ev.clientY,lastY:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false,before:JSON.stringify(db),pending:ev.pointerType==='touch',scrolling:false};
+  if(drag.pending)drag.holdTimer=setTimeout(()=>{if(drag?.pending){drag.pending=false;drag.y=drag.lastY}},280);
   document.addEventListener('pointermove',movePlanDrag,{passive:false});
   document.addEventListener('pointerup',endPlanDrag,{once:true});
   document.addEventListener('pointercancel',endPlanDrag,{once:true});
 }
 function movePlanDrag(ev){
   if(!drag)return;
+  if(drag.pending){
+    if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8){
+      clearTimeout(drag.holdTimer);drag.pending=false;drag.scrolling=true;suppressSegmentClickUntil=Date.now()+500;
+    }else return;
+  }
+  if(drag.scrolling){window.scrollBy(0,drag.lastY-ev.clientY);drag.lastY=ev.clientY;return}
   autoScrollDuringDrag(ev);
   const delta=Math.round(((ev.clientY-drag.y)/PX_PER_MIN)/5)*5;
   if(Math.abs(delta)<5&&!drag.moved)return;
@@ -1020,6 +1040,8 @@ function movePlanDrag(ev){
 }
 function endPlanDrag(){
   document.removeEventListener('pointermove',movePlanDrag);document.removeEventListener('pointercancel',endPlanDrag);
+  clearTimeout(drag?.holdTimer);
+  if(drag?.scrolling){drag=null;suppressSegmentClickUntil=Date.now()+500;return}
   const moved=!!drag?.moved;
   if(moved){pushUndoSnapshot(drag.before,'Move or resize task');persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
   drag=null;
