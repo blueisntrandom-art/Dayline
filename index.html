@@ -927,7 +927,7 @@ function renderPlan(){
   const items=[...p.items].sort((a,b)=>minutes(a.start)-minutes(b.start));
   items.forEach(t=>{
     const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
-    block.className='plan-task-block'+((b-a)<=30?' is-short':'')+(selectedPlanTaskId===t.id?' is-selected':'');block.style.top=((a-start)*PX_PER_MIN)+'px';
+    block.className='plan-task-block'+((b-a)<=30?' is-short':'')+(selectedPlanTaskId===t.id?' is-selected':'')+(t.locked?' is-locked':'');block.style.top=((a-start)*PX_PER_MIN)+'px';
     block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'52';block.style.borderLeftColor=c.color;
     block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${t.locked?'🔒 ':''}${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}${t.locked?' · FIXED':''}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
     block.addEventListener('pointerdown',ev=>{document.querySelectorAll('.plan-task-block.is-selected').forEach(el=>el.classList.remove('is-selected'));selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
