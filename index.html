@@ -870,7 +870,7 @@ function renderPlan(){
     block.className='plan-task-block'+((b-a)<=30?' is-short':'')+(selectedPlanTaskId===t.id?' is-selected':'');block.style.top=((a-start)*PX_PER_MIN)+'px';
     block.style.height=Math.max(24,(b-a)*PX_PER_MIN)+'px';block.style.background=c.color+'52';block.style.borderLeftColor=c.color;
     block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
-    block.addEventListener('pointerdown',ev=>{selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
+    block.addEventListener('pointerdown',ev=>{document.querySelectorAll('.plan-task-block.is-selected').forEach(el=>el.classList.remove('is-selected'));selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
     block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
     blocks.appendChild(block);
   });
@@ -1118,7 +1118,8 @@ function shiftModalTime(delta){
   const start=document.getElementById('fStart'),end=document.getElementById('fEnd');if(!start||!end)return;
   const nextStart=minutes(start.value)+delta,nextEnd=minutes(end.value)+delta;
   if(nextStart<0||nextEnd>1439){setStatus('That adjustment is outside the day.','error');return}
-  start.value=timeStr(nextStart);end.value=timeStr(nextEnd);updateActivityPreview();
+  start.value=timeStr(nextStart);end.value=timeStr(nextEnd);
+  if(modalMode==='activity')updateActivityPreview(true);
 }
 
 /* Compact task editor */
