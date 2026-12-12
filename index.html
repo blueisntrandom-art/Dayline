@@ -7,1051 +7,368 @@
 <title>Dayline</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%239be0a8'/%3E%3Cpath d='M11 8v16M11 12h10M11 20h7' stroke='%230f2216' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--bg:#0e1416;--s1:#162023;--s2:#1d2b2e;--line:#2c3d41;--text:#eef5f1;--muted:#9fb0ad;--accent:#9be0a8;--ink:#0f2216;--bad:#ff9298;--warn:#e6c98d;--r:16px;--gut:54px;--split:.44;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#0e1416;--s1:#162023;--s2:#1d2b2e;--line:#2c3d41;--text:#eef5f1;--muted:#9fb0ad;--accent:#9be0a8;--ink:#0f2216;--bad:#ff9298;--warn:#e6c98d;--bot:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
 body:has(.modal-back.open){overflow:hidden}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--s2);cursor:pointer;touch-action:manipulation;transition:background .15s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--s2);cursor:pointer;touch-action:manipulation}
 button:active{background:#2a3d41}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700}
-button.ghost{background:transparent}
-button.small{font-size:14px}
+button.small{font-size:14px;min-height:40px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input,select{width:100%;min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
-input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--accent)}
-.app{width:min(640px,100%);margin:auto;padding:calc(12px + var(--top)) 14px calc(112px + var(--bot))}
+input,select,textarea{width:100%;min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+textarea{padding:10px 12px;min-height:96px;resize:vertical;line-height:1.45}
+.app{width:min(640px,100%);margin:auto;padding:calc(12px + var(--top)) 14px calc(120px + var(--bot))}
 .appbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.7px}
-.brand svg{width:34px;height:34px;flex:none}.brand span{color:var(--accent)}
-.today-control{min-height:40px}.today-control.on{border-color:var(--accent);color:var(--accent)}
-.datebar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.brand svg{width:34px;height:34px}.brand span{color:var(--accent)}
+.today-btn.on{border-color:var(--accent);color:var(--accent)}
+.datebar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:4px}
 .datebar .step{border:0;background:transparent;font-size:26px;padding:0;min-height:48px;color:var(--muted)}
-.date-title{text-align:center;font-weight:700;font-size:17px;line-height:1.2}
-.date-title small{display:block;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.window{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.timebox{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 14px;background:var(--s1);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:14px}
-.timebox input{flex:1;border:0;background:transparent;text-align:right;min-height:42px;color:var(--text);padding:0 8px}
-.plan-only,.review-only{display:none}
-.view-plan .plan-only,.view-review .review-only{display:block}
-.view-plan .window.plan-only{display:grid}
-.stats{display:grid;gap:8px;margin:14px 0 12px}
-.plan-summary{grid-template-columns:repeat(3,1fr)}.review-stats{grid-template-columns:repeat(4,1fr)}
-.stats span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:10px 4px;background:var(--s1);border:1px solid var(--line);border-radius:14px;font-size:12px;color:var(--muted);text-align:center}
-.stats b{font-size:21px;line-height:1.1;color:var(--text)}
-.review-stats span{border-bottom:3px solid}
-.review-stats span:nth-child(1){border-bottom-color:#69bafa}.review-stats span:nth-child(2){border-bottom-color:#8be4a2}.review-stats span:nth-child(3){border-bottom-color:#f08a8a}.review-stats span:nth-child(4){border-bottom-color:#f2c66d}
-.workload-warning{margin:0 0 12px;padding:10px 12px;border:1px solid #d6a95c55;background:#d6a95c14;color:var(--warn);border-radius:12px;font-size:14px}
-.timeline-shell,.review-timeline-shell,.taskpool,.details-row,.review-details,.config{background:var(--s1);border:1px solid var(--line);border-radius:var(--r)}
-.timeline-shell,.review-timeline-shell{padding:14px 12px 16px}
-.timeline-head{display:grid;gap:10px;margin-bottom:14px}
-.section-title{font-weight:700;font-size:17px}
-.subtle{font-size:13px;color:var(--muted)}
-.toolbar{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.toolbar button{min-height:46px}
-.plan-vertical,.vertical-timeline{position:relative;width:100%}
-.plan-vertical{cursor:pointer;touch-action:pan-y}.vertical-timeline{cursor:pointer}
-.plan-vertical:before,.vertical-timeline:before{content:"";position:absolute;left:calc(var(--gut) - 1px);top:0;bottom:0;width:2px;background:var(--line)}
-.plan-hour-line,.hour-line{position:absolute;left:var(--gut);right:0;height:1px;background:#ffffff14;pointer-events:none}
-.plan-hour-line:before,.hour-line:before{content:"";position:absolute;left:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.plan-hour-label,.hour-label{position:absolute;left:0;width:42px;transform:translateY(-50%);font-size:11px;color:var(--muted);text-align:right;pointer-events:none}
-.now-line{position:absolute;left:var(--gut);right:0;height:2px;background:#ff6b6b;z-index:5;pointer-events:none}
-.now-line:before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff6b6b}
-.plan-empty-hint,.timeline-empty-note{position:absolute;left:calc(var(--gut) + 14px);right:6px;top:14px;color:var(--muted);font-size:14px;pointer-events:none}
-.plan-task-block{position:absolute;left:calc(var(--gut) + 10px);right:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 10px;border-left:4px solid;border-radius:10px;z-index:2;touch-action:none;user-select:none;cursor:grab}
-.plan-task-block strong{font-size:15px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-task-block small{font-size:12px;color:#e6f0eb;white-space:nowrap}
-.plan-task-meta{font-size:11px;color:#cfdcd6}
-.plan-task-block.is-mid .plan-task-meta,.plan-task-block.is-short .plan-task-meta{display:none}
-.plan-task-block.is-short{flex-direction:row;align-items:center;gap:8px;padding:0 10px}
-.plan-task-block.is-short strong{flex:1;min-width:0;font-size:13px}.plan-task-block.is-short small{font-size:11px;flex:none}
-.plan-task-block.is-selected{outline:2px solid #fffc;outline-offset:1px;z-index:3}
-.plan-task-block.is-locked{outline:1px dashed var(--warn)}
-.resize-handle{position:absolute;left:0;right:0;height:22px;z-index:4;opacity:0;pointer-events:none;touch-action:none}
-.resize-handle.top{top:-9px}.resize-handle.bottom{bottom:-9px}
-.resize-handle:after{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:#fff}
-.is-selected .resize-handle{opacity:1;pointer-events:auto}
-.plan-drop-ghost{position:absolute;left:calc(var(--gut) + 10px);right:0;border:2px dashed var(--accent);background:#9be0a822;border-radius:10px;pointer-events:none;z-index:4}
-.actual-drop-ghost{position:absolute;left:calc(var(--gut) + (100% - var(--gut))*var(--split) + 4px);right:0;border:2px dashed var(--accent);background:#9be0a822;border-radius:10px;pointer-events:none;z-index:4}
-.review-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-.review-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.review-actions button{padding:0 6px}
-.review-hint{margin:0 0 12px}
-.timeline-key{display:grid;grid-template-columns:4fr 6fr;gap:6px;padding-left:var(--gut);margin-bottom:10px}
-.timeline-key span{padding:6px;text-align:center;font-size:12px;font-weight:700;border-radius:8px;background:var(--s2);color:var(--muted)}
-.timeline-key span:last-child{background:#9be0a81f;color:var(--accent)}
-.planned-block,.actual-block{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:0;padding:5px 8px;text-align:left;border-radius:10px;border-left:4px solid;overflow:hidden;z-index:2}
-.planned-block{left:calc(var(--gut) + 4px);width:calc((100% - var(--gut))*var(--split) - 8px);background:#ffffff0d;border:1px dashed #ffffff40;border-left:4px solid}
-.actual-block{left:calc(var(--gut) + (100% - var(--gut))*var(--split) + 4px);right:0;border:1px solid #ffffff2e;border-left:4px solid}
-.planned-block strong,.actual-block strong{font-size:13px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.planned-block small,.actual-block small{font-size:11px;color:#d5e1dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.is-tiny small{display:none}.is-tiny{justify-content:center}
-.planned-block{padding-right:42px;cursor:pointer}
-.pb-check{position:absolute;top:0;right:0;bottom:0;width:38px;min-height:0;padding:0;border:0;border-left:1px solid #ffffff1f;border-radius:0;background:transparent;display:grid;place-items:center}
-.pb-check:active{background:#ffffff18}
-.pb-check i{width:22px;height:22px;display:grid;place-items:center;border:2px solid #ffffff85;border-radius:7px;font-style:normal;font-size:14px;font-weight:800;line-height:1}
-.pb-check.done i{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-.pb-check.missed i{border-color:var(--bad);color:var(--bad)}
-.pb-state{position:absolute;top:3px;right:6px;font-style:normal;font-size:14px;font-weight:800}
-.planned-block.is-done{background:#9be0a822;border-style:solid;border-color:#9be0a866}.planned-block.is-done .pb-state{color:var(--accent)}
-.planned-block.is-not-done{background:#ff929818;opacity:.8}.planned-block.is-not-done .pb-state{color:var(--bad)}
-.taskpool{margin:12px 0 0;padding:6px 12px}
-.pool-head{display:flex;align-items:center;gap:8px}
-.pool-toggle{flex:1;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0;border:0;background:transparent;font-weight:700;font-size:16px;text-align:left}
-.pool-toggle .section-title{display:flex;align-items:center;gap:8px;font-size:16px}
-.pool-toggle b{padding:1px 9px;border-radius:99px;background:#9be0a822;color:var(--accent);font-size:13px}
-.pool-chevron{font-size:18px;color:var(--muted);transition:transform .2s;margin:0 4px}
-.taskpool.collapsed .pool-chevron{transform:rotate(180deg)}
-.taskpool.collapsed .pool-body{display:none}
-.pool-body{padding-bottom:10px}.pool-hint{margin-bottom:10px}
-.chips{display:grid;gap:8px}
-.task-chip{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--s2);overflow:hidden}
-.task-chip.is-dragging{opacity:.5}
-.place-chip{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border:0;border-radius:0;background:transparent;text-align:left;touch-action:pan-x}
-.chip-copy{flex:1;min-width:0}
-.chip-copy strong{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip-copy small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip-go{font-size:13px;font-weight:700;color:var(--accent)}
-.chip-edit{min-width:60px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted);font-size:13px}
-.dot{display:inline-block;width:10px;height:10px;flex:none;border-radius:50%}
-.empty-pool{padding:8px 2px;color:var(--muted);font-size:14px}
-.details-row,.review-details,.config{margin-top:12px;padding:0 14px}
-summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;font-size:15px;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";margin-left:auto;color:var(--muted);font-size:20px}
-details[open]>summary:after{content:"–"}
-.template-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:14px}.template-controls select{grid-column:1/-1}
-.category-totals{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
-.pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted)}.pill b{color:var(--text)}
-.review-footer{display:grid;gap:8px;margin-top:14px}
-.carry-button{min-height:48px}
-.upload-button{min-height:54px;font-size:16px}
-.config-body{display:grid;gap:8px;padding-bottom:14px}
+.date-title{position:relative;text-align:center;font-weight:700;font-size:17px;line-height:1.2;padding:4px 0}
+.date-title small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.date-title input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stack>*+*{margin-top:12px}
+.tab-log .weekview,.tab-week .logview{display:none}
+.logview,.weekview{margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{text-align:center;min-width:0}.stats b{display:block;font-size:22px;line-height:1.15}.stats span{font-size:12px;color:var(--muted)}
+.stats .un b{color:var(--warn)}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--s2);margin-top:12px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-right:6px}
+.timeline{padding-top:4px}
+.row{display:grid;grid-template-columns:50px 16px 1fr;gap:0 10px;padding-bottom:10px}
+.tm{text-align:right;padding-top:13px;line-height:1.1}.tm b{display:block;font-size:14px}.tm em{font-style:normal;font-size:11px;color:var(--muted)}
+.rail{position:relative}
+.rail:before{content:"";position:absolute;left:50%;top:0;bottom:-10px;width:2px;margin-left:-1px;background:var(--line)}
+.gaprow .rail:before{background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px)}
+.rail i{position:absolute;left:50%;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 3px var(--bg)}
+.act{position:relative;display:block;width:100%;text-align:left;padding:14px 12px;background:var(--s1);border:1px solid var(--line);border-left:4px solid;border-radius:12px;cursor:pointer}
+.rz{position:absolute;left:0;right:0;height:20px;touch-action:none;cursor:ns-resize;z-index:2}
+.rz.t{top:0}.rz.b{bottom:0}
+.rz:after{content:"";position:absolute;left:50%;width:30px;height:4px;margin-left:-15px;border-radius:2px;background:#ffffff40}
+.rz.t:after{top:5px}.rz.b:after{bottom:5px}
+.rz:active:after,body.dragging .rz:after{background:var(--accent)}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:ns-resize}
+.rztip{position:fixed;left:50%;top:calc(12px + var(--top));transform:translateX(-50%);z-index:95;padding:10px 16px;border-radius:14px;background:var(--accent);color:var(--ink);font-weight:700;font-size:15px;box-shadow:0 8px 24px #000a;pointer-events:none;white-space:nowrap}
+.act strong{display:block;font-size:16px;line-height:1.3}
+.act small{display:block;font-size:12.5px;color:var(--muted)}
+.act .note{margin-top:5px;font-size:13px;color:#cbd8d3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gap{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:8px 12px;background:transparent;border:1.5px dashed #3b5258;color:var(--muted);text-align:left}
+.gap span{color:var(--accent);font-weight:600;font-size:15px}.gap small{font-size:12px}
+.nowrow{display:flex;align-items:center;gap:8px;margin:0 0 6px 60px;color:#ff8f8f;font-size:12px;font-weight:700}
+.nowrow:after{content:"";flex:1;height:2px;background:#ff6b6b66}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.card h2{margin:0 0 10px;font-size:16px}
+.syncrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;color:var(--muted)}
+.syncrow i{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}.syncrow.ok i{background:var(--accent)}.syncrow.none i{background:#59636d}
+.upload{width:100%;min-height:54px;font-size:16px}
+details.card{padding:0 14px}details.card[open]{padding-bottom:14px}
+summary{display:flex;align-items:center;min-height:50px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-left:auto;color:var(--muted);font-size:20px}details[open]>summary:after{content:"–"}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.set{display:grid;gap:10px}
+.set .hint{font-size:12px;color:var(--muted)}
+.wk{display:grid;grid-template-columns:48px 1fr 62px;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;text-align:left;background:var(--s1)}
+.wk+.wk{margin-top:8px}.wk .wd{font-weight:700;font-size:14px;line-height:1.15}.wk .wd small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.wk b{font-size:13px;text-align:right}.wk .pend{display:block;font-size:10px;color:var(--warn);font-weight:600}
+.wbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--s2)}.wbar i{height:100%}
+.crow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:12px}.crow .cb{grid-column:1/-1;height:8px;border-radius:5px;background:var(--s2);overflow:hidden}.crow .cb i{display:block;height:100%}
+.crow small{color:var(--muted)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:18px 14px calc(10px + var(--bot));background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}
-.tabs{pointer-events:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(420px,100%);padding:4px;background:#1a272a;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #0009}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-weight:700}
-.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tabs button.active{background:var(--accent);color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:calc(86px + var(--bot));z-index:90;display:flex;align-items:center;gap:10px;width:min(calc(100% - 28px),420px);padding:10px 12px;background:#223034;border:1px solid #3d5459;border-radius:14px;box-shadow:0 10px 30px #000a;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.tabs{pointer-events:auto;display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;gap:4px;width:min(420px,100%);padding:4px;background:#1a272a;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px #0009}
+.tabs button{min-height:50px;border:0;background:transparent;color:var(--muted);font-weight:700;border-radius:16px}
+.tabs button.on{color:var(--accent);background:#9be0a81c}
+.tabs button.add{min-height:54px;font-size:28px;line-height:1;background:var(--accent);color:var(--ink);margin-top:-14px;border-radius:50%;width:60px;height:60px;padding:0;justify-self:center;box-shadow:0 6px 18px #0009;border:4px solid var(--bg)}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--bot));z-index:90;display:flex;align-items:center;gap:10px;width:min(calc(100% - 28px),420px);padding:10px 12px;background:#223034;border:1px solid #3d5459;border-radius:14px;box-shadow:0 10px 30px #000a;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body:has(.modal-back.open) .toast{bottom:auto;top:calc(12px + var(--top))}
-.status{flex:1;font-size:14px;line-height:1.35}.status.ok{color:#bff3c9}.status.error{color:var(--bad)}
-.undo-action{min-height:36px;padding:0 12px;border-color:var(--accent);background:transparent;color:var(--accent);font-weight:700}
+#status{flex:1;font-size:14px}#status.ok{color:#bff3c9}#status.error{color:var(--bad)}
+#undo{min-height:36px;border-color:var(--accent);background:transparent;color:var(--accent);font-weight:700}
 .modal-back{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:#050808cc;backdrop-filter:blur(4px)}
 .modal-back.open{display:flex}
-.modal{width:min(520px,100%);max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px calc(16px + var(--bot));background:#1a2528;border:1px solid #34484c;border-bottom:0;border-radius:22px 22px 0 0;animation:rise .2s ease-out}
+.modal{width:min(520px,100%);max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px calc(16px + var(--bot));background:#1a2528;border:1px solid #34484c;border-bottom:0;border-radius:22px 22px 0 0;animation:rise .2s ease-out}
 @keyframes rise{from{transform:translateY(24px);opacity:.5}to{transform:none;opacity:1}}
 .grab{display:block;width:40px;height:4px;margin:4px auto 12px;border-radius:2px;background:#ffffff33}
-.modal h3{margin:0 0 14px;font-size:19px;letter-spacing:-.3px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:600;color:var(--muted)}
-.field.full{grid-column:1/-1}
-.modal-time{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;font-size:14px}
-.modal-time span{font-size:12px;color:var(--muted)}
-.duration-choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.duration-chip{padding:0;font-size:14px;background:var(--bg)}
-.duration-chip.active{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700}
-.custom-duration{margin-top:8px}
-.advanced-time{grid-column:1/-1}.advanced-time summary{min-height:44px;font-size:14px;color:var(--muted)}
-.time-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 12px}
-.time-nudges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.time-nudges span{grid-column:1/-1;font-size:13px;color:var(--muted);font-weight:600}
-.time-nudges button{padding:0 4px;font-size:14px}
-.lock-field{flex-direction:row;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:15px;font-weight:500}
-.recurrence-field{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px}
-.recurrence-field legend{padding:0 6px;font-size:13px;color:var(--muted)}
-.recurrence-field small{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
-.recurrence-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.recurrence-days label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
-.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.modal-actions-right{display:contents}
-.danger-link{order:3;grid-column:1/-1;border:0;background:transparent;color:var(--bad);font-weight:600}
-.modal.no-actions .modal-actions{display:none}
-.sheet-sub{margin:0 0 14px;color:var(--muted);font-size:14px;grid-column:1/-1}
-.nudge-grid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.nudge-grid button{min-height:54px;font-weight:700}
-.sheet-btn{grid-column:1/-1;width:100%;min-height:54px;justify-content:flex-start;text-align:left;font-weight:600}
-.sheet-btn.good{border-color:var(--accent);color:var(--accent)}
+.modal h3{margin:0 0 14px;font-size:19px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted);margin-top:14px}.f span{font-weight:400}
+.f:first-child{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .f{margin-top:14px}
+.recent{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.recent::-webkit-scrollbar{display:none}
+.rchip{flex:none;min-height:36px;padding:0 12px;border-radius:99px;font-size:14px;background:var(--s2)}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;font-size:13px;line-height:1.15;text-align:center;background:var(--bg)}
+.cat .dot{margin-right:6px}.cat.on{border-color:var(--accent);background:#9be0a81f;font-weight:700}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.quick button{flex:1;min-width:52px;min-height:40px;padding:0 6px;font-size:14px;background:var(--bg)}
+.tprev{margin-top:10px;font-size:14px;font-weight:600}.tprev.bad{color:var(--warn)}
+.macts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.macts .del{grid-column:1/-1;order:3;border:0;background:transparent;color:var(--bad);font-weight:600}
 @media(min-width:700px){.modal-back{align-items:center}.modal{border-radius:22px;border-bottom:1px solid #34484c}}
-@media(max-width:360px){.brand{font-size:19px}.review-actions button{font-size:13px}.stats b{font-size:18px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="view-plan">
+<body class="tab-log">
 <div class="app">
   <header class="appbar">
     <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#9be0a8"/><path d="M11 8v16M11 12h10M11 20h7" stroke="#0f2216" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="11" cy="12" r="2.3" fill="#0f2216"/></svg><strong>day<span>line</span></strong></div>
-    <button class="small ghost today-control" onclick="goToday()">Today</button>
+    <button class="small today-btn" onclick="goDay(today())">Today</button>
   </header>
-
   <div class="datebar">
-    <button class="step" aria-label="Previous day" onclick="shiftDate(-1)">‹</button>
-    <div class="date-title"><span id="dateText"></span><small id="weekday"></small></div>
-    <button class="step" aria-label="Next day" onclick="shiftDate(1)">›</button>
-  </div>
-  <div class="window plan-only">
-    <label class="timebox">Wake <input type="time" id="wake" value="04:10"></label>
-    <label class="timebox">Bedtime <input type="time" id="bed" value="21:30"></label>
+    <button class="step" aria-label="Previous day" onclick="shiftDay(-1)">‹</button>
+    <div class="date-title"><span id="dateText"></span><small id="weekday"></small><input type="date" id="datePick" aria-label="Pick a date" onchange="if(this.value)goDay(this.value)"></div>
+    <button class="step" aria-label="Next day" onclick="shiftDay(1)">›</button>
   </div>
 
-  <section class="plan-only">
-    <div class="stats plan-summary">
-      <span><b id="allocated">0m</b>Planned</span>
-      <span><b id="openTime">0m</b>Open</span>
-      <span><b id="scheduledCount">0</b>Tasks</span>
-    </div>
-    <div id="workloadWarning" class="workload-warning" hidden></div>
-    <div class="timeline-shell plan-vertical-shell">
-      <div class="timeline-head">
-        <span class="section-title">Your day</span>
-        <div class="toolbar"><button class="primary" type="button" onclick="openTask()">＋ Add task</button><button type="button" onclick="shiftRemainingFromNow()">Shift later</button></div>
-        <span class="subtle">Tap a task to edit · hold and drag to move · tap empty time to add</span>
-      </div>
-      <div id="planVertical" class="plan-vertical" aria-label="Daily planned timeline">
-        <div id="planHourMarks"></div>
-        <div id="planBlocks"></div>
-        <div id="planEmptyNote" class="plan-empty-hint">Nothing planned yet. Tap a time to add a task.</div>
-      </div>
-    </div>
-    <section class="taskpool plan-pool collapsed" id="planPool">
-      <div class="pool-head">
-        <button class="pool-toggle" type="button" onclick="toggleTaskPool('planPool')"><span class="section-title">Unassigned <b id="poolCountPlan">0</b></span><span class="pool-chevron" aria-hidden="true">⌃</span></button>
-        <button class="small add-button" onclick="openPoolTask()">＋ New</button>
-      </div>
-      <div class="pool-body">
-        <div class="subtle pool-hint">Tap Place to drop a task into the next free slot, or drag it onto the timeline.</div>
-        <div id="poolList" class="chips"></div>
-      </div>
+  <main class="logview stack">
+    <section class="card">
+      <div class="stats"><div><b id="sTracked">0m</b><span>Tracked</span></div><div class="un"><b id="sGap">0m</b><span>Untracked</span></div><div><b id="sCount">0</b><span>Entries</span></div></div>
+      <div class="bar" id="sBar"></div><div class="legend" id="sLegend"></div>
     </section>
-    <details class="details-row">
-      <summary>Weekday templates</summary>
-      <div class="template-controls">
-        <select id="templateDay" aria-label="Template weekday"></select>
-        <button class="small" onclick="saveTemplate()">Save this day</button>
-        <button class="small" onclick="applyTemplate()">Apply template</button>
+    <section class="timeline" id="timeline" aria-label="Timeline of the day"></section>
+    <section class="card">
+      <div class="syncrow" id="syncRow"><i></i><span id="syncInfo"></span></div>
+      <button class="primary upload" id="uploadBtn" onclick="upload()">Upload to Sheets</button>
+    </section>
+    <details class="card" id="settings">
+      <summary>Settings &amp; backup</summary>
+      <div class="set">
+        <div class="grid2"><label class="f">Day starts<input type="time" id="wake" onchange="setWin('wake',this.value)"></label><label class="f">Day ends<input type="time" id="bed" onchange="setWin('bed',this.value)"></label></div>
+        <div class="hint">Used to find untracked gaps for this day.</div>
+        <label class="f">Google Apps Script URL<input id="endpoint" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…"></label>
+        <button class="small" onclick="saveEndpoint()">Save URL</button>
+        <div class="grid2"><button class="small" onclick="exportData()">Export backup</button><button class="small" onclick="document.getElementById('imp').click()">Import backup</button></div>
+        <input type="file" id="imp" accept="application/json" hidden onchange="importData(this)">
       </div>
     </details>
-  </section>
+  </main>
 
-  <section class="review-only">
-    <div class="stats review-stats">
-      <span><b id="plannedCount">0</b>Planned</span>
-      <span><b id="doneCount">0</b>Done</span>
-      <span><b id="incompleteCount">0</b>Missed</span>
-      <span><b id="unreviewedCount">0</b>To review</span>
-    </div>
-    <div class="review-timeline-shell">
-      <div class="review-title-row"><span class="section-title">What happened</span><span class="timeline-range subtle" id="reviewRange"></span></div>
-      <div class="review-actions"><button class="small" onclick="openActivityFromNow()">Now</button><button class="small primary" onclick="openActivity()">＋ Activity</button><button class="small" onclick="openBreak()">Break</button></div>
-      <div class="subtle review-hint">Tap a planned task to mark it. Tap empty time on the right to record an activity.</div>
-      <div class="timeline-key"><span>Plan</span><span>Actual</span></div>
-      <div class="vertical-scroll">
-        <div id="actualTimeline" class="vertical-timeline">
-          <div id="hourMarks"></div>
-          <div id="actualBlocks"></div>
-          <div id="timelineEmptyNote" class="timeline-empty-note">Nothing recorded yet.</div>
-        </div>
-      </div>
-    </div>
-    <section class="taskpool review-pool collapsed" id="reviewPool">
-      <div class="pool-head">
-        <button class="pool-toggle" type="button" onclick="toggleTaskPool('reviewPool')"><span class="section-title">Unassigned <b id="poolCountReview">0</b></span><span class="pool-chevron" aria-hidden="true">⌃</span></button>
-        <button class="small add-button" onclick="openPoolTask()">＋ New</button>
-      </div>
-      <div class="pool-body">
-        <div class="subtle pool-hint">Tap Log to record a task as done now, or drag it onto the Actual column.</div>
-        <div id="poolListReview" class="chips"></div>
-      </div>
-    </section>
-    <details class="review-details"><summary>Time by category</summary><div id="categoryTotals" class="category-totals"></div></details>
-    <div class="review-footer">
-      <button class="carry-button" type="button" onclick="carryNotDoneToTomorrow()">Carry missed tasks to tomorrow</button>
-      <button class="primary upload-button" onclick="uploadDay()">Upload review to Sheets</button>
-    </div>
-    <details class="config">
-      <summary>Google Sheets connection</summary>
-      <div class="config-body"><input id="endpoint" placeholder="Google Apps Script Web App URL" inputmode="url" autocomplete="off"><button class="small" onclick="saveEndpoint()">Save URL</button></div>
-    </details>
-  </section>
+  <main class="weekview" id="weekView"></main>
 </div>
 
-<nav class="tabbar" aria-label="Main navigation"><div class="tabs">
-  <button id="navPlan" class="active" onclick="setView('plan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h10"/></svg>Plan</button>
-  <button id="navReview" onclick="setView('review')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7"/></svg>Review</button>
+<nav class="tabbar" aria-label="Main"><div class="tabs">
+  <button id="tLog" class="on" onclick="setTab('log')">Log</button>
+  <button class="add" aria-label="Log an activity" onclick="openLog()">＋</button>
+  <button id="tWeek" onclick="setTab('week')">Week</button>
 </div></nav>
 
-<div id="toast" class="toast"><div id="status" class="status" role="status" aria-live="polite"></div><button id="undoAction" class="undo-action" type="button" onclick="undoLastAction()" hidden>Undo</button></div>
+<div id="rzTip" class="rztip" hidden></div>
+<div id="toast" class="toast"><div id="status" role="status" aria-live="polite"></div><button id="undo" hidden onclick="undo()">Undo</button></div>
 
-<div id="modalBack" class="modal-back" onclick="if(event.target===this)closeModal()">
-  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <i class="grab" aria-hidden="true"></i>
-    <h3 id="modalTitle">New task</h3>
-    <div id="modalFields" class="fields"></div>
-    <div class="modal-actions">
-      <button id="modalDelete" class="danger-link" hidden onclick="deleteFromModal()">Delete</button>
-      <div class="modal-actions-right">
-        <button onclick="closeModal()">Cancel</button>
-        <button class="primary" onclick="saveModal()">Save</button>
-      </div>
-    </div>
+<div id="mBack" class="modal-back" onclick="if(event.target===this)closeM()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <i class="grab" aria-hidden="true"></i><h3 id="mTitle">Log activity</h3>
+    <div id="mBody"></div>
+    <div class="macts"><button onclick="closeM()">Cancel</button><button class="primary" onclick="saveLog()">Save</button><button class="del" id="mDel" hidden onclick="delLog()">Delete entry</button></div>
   </div>
 </div>
 
 <script>
-'use strict';
-const STORAGE_KEY='dayline_v1';
-const DEFAULT_CATS=[
- {id:'sadhana',name:'Sadhana',color:'#6841A5'},
- {id:'college',name:'College',color:'#1769AA'},
- {id:'study',name:'Study',color:'#087F8C'},
- {id:'skill',name:'Skill Development',color:'#26834A'},
- {id:'essentials',name:'Daily Essentials',color:'#65977C'},
- {id:'seva',name:'Seva',color:'#D18A00'},
- {id:'prajalpa',name:'Prajalpa',color:'#C65383'},
- {id:'rest',name:'Rest',color:'#59636D'},
- {id:'wasted',name:'Wasted Time',color:'#C0392B'}
-];
-const LEGACY_CATEGORY_IDS={spiritual:'sadhana',academic:'college',project:'skill',personal:'prajalpa',wasted:'wasted'};
-const WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const PX_PER_MIN=1.4;
-let db=loadDB(),dateKey=localDate(new Date()),view='plan',drag=null,poolDrag=null,suppressSegmentClickUntil=0,suppressChipClickUntil=0;
-let modalMode=null,modalId=null,modalExtra={},undoStack=[],selectedPlanTaskId=null;
-
-function loadDB(){
+const KEY='dayline_v1';
+const CATS=[{id:'sadhana',name:'Sadhana',color:'#6841A5'},{id:'college',name:'College',color:'#1769AA'},{id:'study',name:'Study',color:'#087F8C'},{id:'skill',name:'Skill Development',color:'#26834A'},{id:'essentials',name:'Daily Essentials',color:'#65977C'},{id:'seva',name:'Seva',color:'#D18A00'},{id:'prajalpa',name:'Prajalpa',color:'#C65383'},{id:'rest',name:'Rest',color:'#59636D'},{id:'wasted',name:'Wasted Time',color:'#C0392B'}];
+const LEGACY={spiritual:'sadhana',academic:'college',project:'skill',personal:'prajalpa',wasted:'wasted'};
+const $=id=>document.getElementById(id);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const mins=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
+const ts=n=>{n=Math.max(0,Math.min(1439,Math.round(n)));return `${String(n/60|0).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`};
+const fmt=t=>{const n=mins(t),h=n/60|0;return `${h%12||12}:${String(n%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const dur=n=>{n=Math.round(n);const h=n/60|0,m=n%60;return h?`${h}h${m?` ${m}m`:''}`:`${m}m`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const cat=id=>CATS.find(c=>c.id===id)||CATS[2];
+const nowMin=()=>{const d=new Date();return Math.round((d.getHours()*60+d.getMinutes())/5)*5};
+function load(){
   try{
-    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-    const base=saved||{};
-    const normalizeCategory=id=>LEGACY_CATEGORY_IDS[id]||(DEFAULT_CATS.some(c=>c.id===id)?id:'study');
-    const normalizeItems=items=>Array.isArray(items)?items.map(item=>({...item,category:normalizeCategory(item.category)})):[];
-    const normalizeCollection=source=>Object.fromEntries(Object.entries(source&&typeof source==='object'?source:{}).map(([key,value])=>[key,{...value,items:normalizeItems(value?.items)}]));
-    const data={
-      categories:DEFAULT_CATS,
-      tasks:normalizeItems(base.tasks),
-      plans:normalizeCollection(base.plans),
-      actuals:normalizeCollection(base.actuals),
-      templates:normalizeCollection(base.templates),
-      endpoint:base.endpoint||''
-    };
-    if(saved)localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-    return data;
-  }catch(e){
-    return {categories:DEFAULT_CATS,tasks:[],plans:{},actuals:{},templates:{},endpoint:''};
-  }
+    const b=JSON.parse(localStorage.getItem(KEY)||'null')||{},n=id=>LEGACY[id]||(CATS.some(c=>c.id===id)?id:'study'),act={};
+    Object.entries(b.actuals||{}).forEach(([k,v])=>act[k]={...v,items:(v?.items||[]).map(i=>({...i,category:n(i.category)}))});
+    return {...b,categories:CATS,actuals:act,notes:b.notes||{},uploads:b.uploads||{},win:b.win||{},plans:b.plans||{},tasks:b.tasks||[],templates:b.templates||{},endpoint:b.endpoint||''};
+  }catch(e){return {categories:CATS,actuals:{},notes:{},uploads:{},win:{},plans:{},tasks:[],templates:{},endpoint:''}}
 }
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
-function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
-function minutes(t){const [h,m]=String(t).split(':').map(Number);return h*60+m}
-function timeStr(n){n=Math.max(0,Math.min(1439,Math.round(n)));return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
-function fmt(t){const n=minutes(t),h=Math.floor(n/60),m=n%60;return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
-function duration(a,b){return Math.max(0,minutes(b)-minutes(a))}
-function fmtDuration(n){const h=Math.floor(n/60),m=n%60;return h?`${h}h${m?` ${m}m`:''}`:`${m}m`}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function findFreeSlotForPlan(plan,dur,preferred=null){
-  const start=minutes(plan.wake||'04:10'),end=minutes(plan.bed||'21:30');
-  let cursor=Math.max(start,Math.ceil((preferred??start)/5)*5);
-  const sorted=[...(plan.items||[])].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  for(const item of sorted){
-    const a=minutes(item.start),b=minutes(item.end);
-    if(b<=cursor)continue;
-    if(cursor+dur<=a)break;
-    cursor=b;
-  }
-  return cursor+dur<=end?cursor:null;
+let db=load(),dateKey=today(),tab='log',sel='study',editId=null,undoSnap=null,tt,delArm=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save: storage is full or blocked.','error')}}
+const itemsOf=k=>[...(db.actuals[k]?.items||[])].sort((a,b)=>mins(a.start)-mins(b.start));
+const items=()=>itemsOf(dateKey);
+function list(){if(!db.actuals[dateKey])db.actuals[dateKey]={items:[]};return db.actuals[dateKey].items}
+function win(k=dateKey){const w=db.win[k]||db.plans[k]||{};return {wake:w.wake||db.wake||'04:10',bed:w.bed||db.bed||'21:30'}}
+function setWin(f,v){if(!v)return;db.win[dateKey]={...win(),[f]:v};db[f]=v;save();render()}
+function sigOf(k){return JSON.stringify([itemsOf(k),'',win(k)])}
+function toast(msg,type='',canUndo=false){
+  $('status').textContent=msg;$('status').className=type;$('undo').hidden=!(canUndo&&undoSnap);
+  $('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),type==='error'?5200:3800);
 }
-function applyRecurringTasks(key,plan){
-  const day=WEEK[parseDate(key).getDay()],scheduled=new Set(plan.items.map(t=>t.libraryId).filter(Boolean));
-  let changed=false;
-  db.tasks.filter(t=>(t.recurrenceDays||[]).includes(day)&&!scheduled.has(t.id)).forEach(task=>{
-    const dur=Math.max(5,Math.round((Number(task.duration)||30)/5)*5),start=findFreeSlotForPlan(plan,dur);
-    if(start===null)return;
-    plan.items.push({id:uid(),libraryId:task.id,name:task.name,category:task.category,start:timeStr(start),end:timeStr(start+dur),completed:null,recurring:true});
-    scheduled.add(task.id);changed=true;
-  });
-  if(changed)plan.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
-  return changed;
-}
-function dayPlan(){
-  if(!db.plans[dateKey]){
-    const d=parseDate(dateKey),tpl=db.templates[WEEK[d.getDay()]];
-    db.plans[dateKey]=tpl?JSON.parse(JSON.stringify(tpl)):{wake:'04:10',bed:'21:30',items:[]};
-    db.plans[dateKey].items=(db.plans[dateKey].items||[]).map(t=>({...t,id:uid(),completed:null}));
-  }
-  const p=db.plans[dateKey];
-  p.wake=p.wake||'04:10';p.bed=p.bed||'21:30';p.items=p.items||[];
-  if(applyRecurringTasks(dateKey,p))persist();
-  else if(!db.plans[dateKey].__initialized){db.plans[dateKey].__initialized=true;persist()}
-  return p;
-}
-function dayActual(){
-  if(!db.actuals[dateKey])db.actuals[dateKey]={items:[]};
-  db.actuals[dateKey].items=db.actuals[dateKey].items||[];
-  return db.actuals[dateKey];
-}
-function cat(id){return db.categories.find(c=>c.id===id)||db.categories.find(c=>c.id==='study')||db.categories[0]}
-let toastTimer;
-function setStatus(message,type=''){
-  const el=document.getElementById('status'),toast=document.getElementById('toast'),undo=document.getElementById('undoAction');
-  el.textContent=message;el.className='status '+type;
-  undo.hidden=!(type==='ok'&&undoStack.length);
-  toast.classList.toggle('show',!!message);
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),type==='error'?5200:4000);
-}
-function hourLabel(m){const h=Math.floor(m/60);return `${(h%12)||12} ${h<12?'AM':'PM'}`}
-function blockH(a,b,nextA){return Math.max(16,Math.min((b-a)*PX_PER_MIN,(nextA-a)*PX_PER_MIN)-2)}
-function nowLine(parent,startM,endM){
-  const d=new Date(),m=d.getHours()*60+d.getMinutes();
-  if(dateKey!==localDate(d)||m<startM||m>endM)return;
-  const l=document.createElement('i');l.className='now-line';l.style.top=((m-startM)*PX_PER_MIN)+'px';parent.appendChild(l);
-}
-function setView(next){view=next;document.body.className='view-'+next;document.getElementById('navPlan').classList.toggle('active',next==='plan');document.getElementById('navReview').classList.toggle('active',next==='review');window.scrollTo(0,0);render()}
-function shiftDate(delta){const d=parseDate(dateKey);d.setDate(d.getDate()+delta);dateKey=localDate(d);render()}
-function goToday(){dateKey=localDate(new Date());render()}
-function updateHeader(){
-  const d=parseDate(dateKey),p=dayPlan();
-  document.getElementById('dateText').textContent=d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  document.getElementById('weekday').textContent=d.toLocaleDateString(undefined,{weekday:'long'});
-  document.getElementById('wake').value=p.wake;document.getElementById('bed').value=p.bed;document.querySelector('.today-control').classList.toggle('on',dateKey===localDate(new Date()));
-}
-document.getElementById('wake').addEventListener('change',e=>changeWindow('wake',e.target.value));
-document.getElementById('bed').addEventListener('change',e=>changeWindow('bed',e.target.value));
-function changeWindow(field,value){
-  const p=dayPlan(),old=p[field];p[field]=value;
-  const start=minutes(p.wake),end=minutes(p.bed);
-  const invalid=end<=start||p.items.some(t=>minutes(t.start)<start||minutes(t.end)>end)||dayActual().items.some(t=>minutes(t.start)<start||minutes(t.end)>end);
-  if(invalid){p[field]=old;setStatus('That would cut into a recorded task. Move the task first.','error');updateHeader();return}
-  persist();render();
-}
+function snap(){undoSnap={k:dateKey,v:JSON.stringify(db.actuals[dateKey]||{items:[]})}}
+function undo(){if(!undoSnap)return;db.actuals[undoSnap.k]=JSON.parse(undoSnap.v);undoSnap=null;save();render();toast('Undone.','ok')}
+function goDay(k){dateKey=k;render();window.scrollTo(0,0)}
+function shiftDay(n){const d=pd(dateKey);d.setDate(d.getDate()+n);goDay(ymd(d))}
+function setTab(t){tab=t;window.scrollTo(0,0);render()}
 function render(){
-  updateHeader();
-  document.getElementById('templateDay').innerHTML=WEEK.map(w=>`<option>${w}</option>`).join('');
-  document.getElementById('templateDay').value=WEEK[parseDate(dateKey).getDay()];
-  if(view==='plan')renderPlan();else renderReview();
+  const d=pd(dateKey),isT=dateKey===today();
+  $('dateText').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const wd=d.toLocaleDateString('en-GB',{weekday:'long'});$('weekday').textContent=isT?'Today · '+wd:wd;
+  $('datePick').value=dateKey;document.querySelector('.today-btn').classList.toggle('on',isT);
+  document.body.className='tab-'+tab;$('tLog').classList.toggle('on',tab==='log');$('tWeek').classList.toggle('on',tab==='week');
+  tab==='log'?renderLog():renderWeek();
 }
-function renderPlan(){
-  const p=dayPlan(),start=minutes(p.wake),end=minutes(p.bed),span=end-start;
-  const timeline=document.getElementById('planVertical'),marks=document.getElementById('planHourMarks'),blocks=document.getElementById('planBlocks');
-  timeline.style.height=Math.max(300,span*PX_PER_MIN)+'px';marks.innerHTML='';blocks.innerHTML='';
-  const firstHour=Math.ceil(start/60)*60;
-  for(let m=firstHour;m<=end;m+=60){
-    const top=(m-start)*PX_PER_MIN,label=document.createElement('div'),line=document.createElement('div');
-    label.className='plan-hour-label';label.style.top=top+'px';label.textContent=hourLabel(m);
-    line.className='plan-hour-line';line.style.top=top+'px';marks.append(label,line);
-  }
-  const items=[...p.items].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  items.forEach((t,i)=>{
-    const a=minutes(t.start),b=minutes(t.end),c=cat(t.category),block=document.createElement('div');
-    const h=blockH(a,b,i<items.length-1?minutes(items[i+1].start):end);
-    block.className='plan-task-block'+(h<46?' is-short':h<64?' is-mid':'')+(selectedPlanTaskId===t.id?' is-selected':'')+(t.locked?' is-locked':'');
-    block.style.top=((a-start)*PX_PER_MIN)+'px';block.style.height=h+'px';block.style.background=c.color+'66';block.style.borderLeftColor=c.color;
-    block.innerHTML=`<i class="resize-handle top" aria-hidden="true"></i><strong>${t.locked?'🔒 ':''}${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(b-a)}</small><span class="plan-task-meta">${escapeHtml(c.name)}${t.locked?' · Fixed':''}</span><i class="resize-handle bottom" aria-hidden="true"></i>`;
-    block.addEventListener('pointerdown',ev=>{document.querySelectorAll('.plan-task-block.is-selected').forEach(el=>el.classList.remove('is-selected'));selectedPlanTaskId=t.id;block.classList.add('is-selected');beginPlanDrag(ev,t.id)});
-    block.addEventListener('click',()=>{if(Date.now()<suppressSegmentClickUntil)return;openTask(t.id)});
-    blocks.appendChild(block);
+function renderLog(){
+  const its=items(),w=win(),wk=mins(w.wake),bd=mins(w.bed),isT=dateKey===today(),limit=isT?Math.min(bd,nowMin()):bd;
+  const rows=[];let cur=wk,tracked=0,gaps=0;
+  const gap=(a,b)=>{if(b-a>=10){gaps+=b-a;rows.push(`<div class="row gaprow"><div class="tm"></div><div class="rail"></div><button class="gap" onclick="openLog(null,{start:'${ts(a)}',end:'${ts(b)}'})"><span>＋ Untracked ${dur(b-a)}</span><small>${fmt(ts(a))} – ${fmt(ts(b))} · tap to fill</small></button></div>`)}};
+  its.forEach(a=>{
+    const s=mins(a.start),e=mins(a.end),c=cat(a.category),[t,ap]=fmt(a.start).split(' ');
+    if(cur<limit)gap(cur,Math.min(s,limit));
+    tracked+=e-s;cur=Math.max(cur,e);
+    rows.push(`<div class="row"><div class="tm"><b>${t}</b><em>${ap}</em></div><div class="rail"><i style="background:${c.color}"></i></div><div class="act" role="button" tabindex="0" data-id="${a.id}" style="border-left-color:${c.color};min-height:${Math.round(Math.min(300,Math.max(68,(e-s)*K)))}px"><i class="rz t" data-e="t" aria-hidden="true"></i><strong>${esc(a.name)}</strong><small>${esc(c.name)} · ${dur(e-s)} · ${fmt(a.start)} – ${fmt(a.end)}</small>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<i class="rz b" data-e="b" aria-hidden="true"></i></div></div>`);
   });
-  nowLine(blocks,start,end);
-  const allocated=items.reduce((n,t)=>n+duration(t.start,t.end),0);
-  document.getElementById('allocated').textContent=fmtDuration(allocated);
-  document.getElementById('openTime').textContent=fmtDuration(Math.max(0,span-allocated));
-  document.getElementById('scheduledCount').textContent=items.length;
-  const buffer=Math.max(30,Math.round(span*.15/5)*5),open=Math.max(0,span-allocated),warning=document.getElementById('workloadWarning');
-  warning.hidden=open>=buffer;
-  warning.textContent=open<buffer?`Tight plan: only ${fmtDuration(open)} remains open. Keep about ${fmtDuration(buffer)} free for delays and transitions.`:'';
-  document.getElementById('planEmptyNote').style.display=items.length?'none':'block';
-  timeline.onclick=ev=>{
-    if(ev.target.closest('.plan-task-block'))return;
-    const rect=timeline.getBoundingClientRect(),offset=Math.max(0,Math.min(span,ev.clientY-rect.top));
-    const chosen=Math.max(start,Math.min(end-5,Math.round((start+offset/PX_PER_MIN)/5)*5));
-    openTask(null,chosen);
-  };
-  renderTaskChips();
+  if(cur<limit)gap(cur,limit);
+  if(isT&&its.length)rows.push(`<div class="nowrow">Now · ${fmt(ts(nowMin()))}</div>`);
+  $('timeline').innerHTML=its.length||gaps?rows.join(''):`<div class="card empty"><b>Nothing logged yet</b>Tap ＋ to record what you did.</div>`;
+  $('sTracked').textContent=dur(tracked);$('sGap').textContent=dur(gaps);$('sCount').textContent=its.length;
+  const by={};its.forEach(a=>by[a.category]=(by[a.category]||0)+mins(a.end)-mins(a.start));
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $('sBar').innerHTML=top.map(([id,m])=>`<i style="width:${m/tracked*100}%;background:${cat(id).color}"></i>`).join('');
+  $('sBar').hidden=!top.length;
+  $('sLegend').innerHTML=top.slice(0,6).map(([id,m])=>`<span><i class="dot" style="background:${cat(id).color}"></i>${esc(cat(id).name)} ${dur(m)}</span>`).join('');
+  $('wake').value=w.wake;$('bed').value=w.bed;
+  if(document.activeElement!==$('endpoint'))$('endpoint').value=db.endpoint||'';
+  const u=db.uploads[dateKey],row=$('syncRow');
+  if(!its.length){row.className='syncrow none';$('syncInfo').textContent='Nothing to upload yet';$('uploadBtn').textContent='Upload to Sheets'}
+  else if(!u){row.className='syncrow';$('syncInfo').textContent='Not uploaded yet';$('uploadBtn').textContent='Upload to Sheets'}
+  else if(u.sig!==sigOf(dateKey)){row.className='syncrow';$('syncInfo').textContent='Changed since last upload ('+new Date(u.at).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})+')';$('uploadBtn').textContent='Upload changes'}
+  else{row.className='syncrow ok';$('syncInfo').textContent='Uploaded '+new Date(u.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})+' · up to date';$('uploadBtn').textContent='Upload again'}
 }
-function pushUndoSnapshot(snapshot,label){
-  undoStack.push({snapshot,label});if(undoStack.length>20)undoStack.shift();
-  const button=document.getElementById('undoAction');if(button){button.hidden=false;button.textContent='Undo'}
+const K=1.2;let noClick=0,rz=null;
+function rzStart(e,h){
+  const el=h.closest('.act'),id=el.dataset.id,L=items(),i=L.findIndex(x=>x.id===id);if(i<0)return;
+  e.preventDefault();const s0=mins(L[i].start),e0=mins(L[i].end);
+  rz={id,el,edge:h.dataset.e,pid:e.pointerId,y0:e.clientY,y:e.clientY,sy0:scrollY,s0,e0,s:s0,e:e0,
+      lo:Math.min(s0,i?mins(L[i-1].end):0),hi:Math.max(e0,i<L.length-1?mins(L[i+1].start):1439)};
+  document.body.classList.add('dragging');
+  rz.iv=setInterval(()=>{if(rz.y<90)scrollBy(0,-12);else if(rz.y>innerHeight-130)scrollBy(0,12);rzUpdate()},16);
+  rzUpdate();
 }
-function undoLastAction(){
-  const last=undoStack.pop();if(!last)return;
-  try{db=JSON.parse(last.snapshot);persist();render();setStatus('Undid: '+last.label+'.','ok')}
-  catch(e){setStatus('Could not undo that change.','error')}
-  const button=document.getElementById('undoAction');if(button){button.hidden=true;button.textContent='Undo'}
+function rzUpdate(){
+  if(!rz)return;
+  const dm=Math.round((((rz.y-rz.y0)+(scrollY-rz.sy0))/K)/5)*5;
+  if(rz.edge==='b')rz.e=Math.max(rz.s0+5,Math.min(rz.hi,rz.e0+dm));
+  else rz.s=Math.max(rz.lo,Math.min(rz.e0-5,rz.s0+dm));
+  const d=rz.e-rz.s,a=items().find(x=>x.id===rz.id),row=rz.el.parentNode,[t,ap]=fmt(ts(rz.s)).split(' ');
+  rz.el.style.minHeight=Math.round(Math.min(300,Math.max(68,d*K)))+'px';
+  rz.el.querySelector('small').textContent=`${cat(a.category).name} · ${dur(d)} · ${fmt(ts(rz.s))} – ${fmt(ts(rz.e))}`;
+  row.querySelector('.tm b').textContent=t;row.querySelector('.tm em').textContent=ap;
+  const tip=$('rzTip');tip.textContent=`${fmt(ts(rz.s))} – ${fmt(ts(rz.e))} · ${dur(d)}`;tip.hidden=false;
 }
-function toggleTaskPool(id){const pool=document.getElementById(id);if(pool)pool.classList.toggle('collapsed')}
-function renderTaskChips(){
-  const scheduled=new Set(dayPlan().items.map(t=>t.libraryId).filter(Boolean));
-  const available=db.tasks.filter(t=>!scheduled.has(t.id));
-  const planCount=document.getElementById('poolCountPlan'),reviewCount=document.getElementById('poolCountReview');
-  if(planCount)planCount.textContent=available.length;
-  if(reviewCount)reviewCount.textContent=available.length;
-  ['poolList','poolListReview'].forEach(poolId=>{
-    const pool=document.getElementById(poolId);if(!pool)return;
-    if(!available.length){pool.innerHTML='<div class="empty-pool">No unassigned tasks.</div>';return}
-    pool.innerHTML=available.map(t=>{
-      const c=cat(t.category),d=Math.max(5,Number(t.duration)||30),verb=view==='review'?'Log':'Place';
-      return `<div class="task-chip">
-        <button class="place-chip" data-task-id="${t.id}" title="${verb} ${escapeHtml(t.name)}">
-          <i class="dot" style="background:${c.color}"></i><span class="chip-copy"><strong>${escapeHtml(t.name)}</strong><small>${fmtDuration(d)} · ${escapeHtml(c.name)}${t.recurrenceDays?.length?' · repeats':''}</small></span><span class="chip-go">${verb}</span>
-        </button>
-        <button class="chip-edit" onclick="openPoolTask('${t.id}')" aria-label="Edit ${escapeHtml(t.name)}">Edit</button>
-      </div>`;
-    }).join('');
-    pool.querySelectorAll('.place-chip').forEach(chip=>{
-      chip.addEventListener('pointerdown',ev=>beginPoolDrag(ev,chip.dataset.taskId));
-      chip.addEventListener('click',ev=>{
-        if(Date.now()<suppressChipClickUntil){ev.preventDefault();return}
-        if(view==='review')placeActualTask(chip.dataset.taskId);else placeTask(chip.dataset.taskId);
-      });
-    });
-  });
-}
-function beginPoolDrag(ev,id){
-  if(ev.button!==undefined&&ev.button!==0)return;
-  poolDrag={id,pointerId:ev.pointerId,x:ev.clientX,y:ev.clientY,lastY:ev.clientY,active:false,pending:ev.pointerType==='touch',scrolling:false,chip:ev.currentTarget};
-  ev.currentTarget.setPointerCapture?.(ev.pointerId);
-  if(poolDrag.pending)poolDrag.holdTimer=setTimeout(()=>{if(poolDrag?.pending){poolDrag.pending=false;poolDrag.active=false;poolDrag.y=poolDrag.lastY}},280);
-  document.addEventListener('pointermove',movePoolDrag,{passive:false});
-  document.addEventListener('pointerup',endPoolDrag,{once:true});
-  document.addEventListener('pointercancel',endPoolDrag,{once:true});
-}
-function poolDropStart(ev){
-  const target=document.elementFromPoint(ev.clientX,ev.clientY);
-  const lib=db.tasks.find(t=>t.id===poolDrag?.id);if(!target||!lib)return null;
-  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
-  const plan=target.closest('#planVertical');
-  if(plan){
-    const rect=plan.getBoundingClientRect(),offset=Math.max(0,Math.min(rect.height,ev.clientY-rect.top));
-    const start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round((minutes(p.wake)+offset/PX_PER_MIN)/5)*5));
-    const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
-    if(!validRange(candidate.start,candidate.end,p.wake,p.bed)||!validNoOverlap(candidate,p.items))return null;
-    return {kind:'plan',start,d,timeline:plan};
+function rzEnd(commit){
+  if(!rz)return;clearInterval(rz.iv);document.body.classList.remove('dragging');$('rzTip').hidden=true;
+  const r=rz;rz=null;noClick=Date.now()+400;
+  if(commit&&(r.s!==r.s0||r.e!==r.e0)){
+    snap();const a=list().find(x=>x.id===r.id);a.start=ts(r.s);a.end=ts(r.e);save();
+    toast(`Updated to ${fmt(a.start)} – ${fmt(a.end)} · ${dur(r.e-r.s)}`,'ok',true);
   }
-  if(view==='review'){
-    const review=target.closest('#actualTimeline');if(!review)return null;
-    const rect=review.getBoundingClientRect();
-    if(ev.clientX<rect.left+54+(rect.width-54)*.44)return null;
-    const offset=Math.max(0,Math.min(rect.height,ev.clientY-rect.top));
-    const start=Math.max(minutes(p.wake),Math.min(minutes(p.bed)-d,Math.round((minutes(p.wake)+offset/PX_PER_MIN)/5)*5));
-    const candidate={id:'drop-preview',start:timeStr(start),end:timeStr(start+d)};
-    if(!validRange(candidate.start,candidate.end,p.wake,p.bed)||dayActual().items.some(x=>minutes(candidate.start)<minutes(x.end)&&minutes(candidate.end)>minutes(x.start)))return null;
-    return {kind:'actual',start,d,timeline:review};
-  }
-  return null;
+  render();
 }
-function updatePoolDrop(ev){
-  const drop=poolDropStart(ev);clearPoolDrop();if(!drop)return null;
-  const ghost=document.createElement('i');
-  ghost.className=drop.kind==='actual'?'actual-drop-ghost':'plan-drop-ghost';
-  ghost.style.top=((drop.start-minutes(dayPlan().wake))*PX_PER_MIN)+'px';
-  ghost.style.height=Math.max(18,drop.d*PX_PER_MIN)+'px';
-  drop.timeline.appendChild(ghost);
-  return drop;
+$('timeline').addEventListener('pointerdown',e=>{const h=e.target.closest('.rz');if(h)rzStart(e,h)});
+document.addEventListener('pointermove',e=>{if(rz&&e.pointerId===rz.pid){rz.y=e.clientY;rzUpdate()}});
+document.addEventListener('pointerup',e=>{if(rz&&e.pointerId===rz.pid)rzEnd(true)});
+document.addEventListener('pointercancel',()=>rzEnd(false));
+$('timeline').addEventListener('click',e=>{const a=e.target.closest('.act');if(a&&!e.target.closest('.rz')&&Date.now()>noClick)openLog(a.dataset.id)});
+$('timeline').addEventListener('keydown',e=>{const a=e.target.closest('.act');if(a&&e.target===a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLog(a.dataset.id)}});
+function renderWeek(){
+  const end=pd(dateKey),days=[];
+  for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(ymd(d))}
+  const data=days.map(k=>{const by={};itemsOf(k).forEach(a=>by[a.category]=(by[a.category]||0)+mins(a.end)-mins(a.start));return {k,by,n:itemsOf(k).length,t:Object.values(by).reduce((a,b)=>a+b,0)}});
+  const max=Math.max(60,...data.map(d=>d.t)),tot={};
+  data.forEach(d=>Object.entries(d.by).forEach(([c,m])=>tot[c]=(tot[c]||0)+m));
+  const all=Object.values(tot).reduce((a,b)=>a+b,0),cats=Object.entries(tot).sort((a,b)=>b[1]-a[1]),active=data.filter(d=>d.n).length;
+  $('weekView').innerHTML=`<div class="stack"><section class="card"><div class="stats"><div><b>${dur(all)}</b><span>Tracked</span></div><div><b>${active?dur(all/active):'0m'}</b><span>Avg / logged day</span></div><div><b>${active}/7</b><span>Days logged</span></div></div></section>
+  <section><h2 style="font-size:16px;margin:4px 2px 10px">Last 7 days</h2>${data.map(d=>{const u=db.uploads[d.k],pend=d.n&&(!u||u.sig!==sigOf(d.k));return `<button class="wk" onclick="tab='log';goDay('${d.k}')"><span class="wd">${pd(d.k).toLocaleDateString('en-GB',{weekday:'short'})}<small>${pd(d.k).getDate()} ${pd(d.k).toLocaleDateString('en-GB',{month:'short'})}</small></span><div class="wbar"><span style="display:flex;width:${d.t/max*100}%">${Object.entries(d.by).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<i style="width:${m/d.t*100}%;background:${cat(c).color}"></i>`).join('')}</span></div><b>${d.n?dur(d.t):'—'}${pend?'<span class="pend">not uploaded</span>':''}</b></button>`}).join('')}</section>
+  <section class="card"><h2>Where the time went</h2>${cats.length?cats.map(([id,m])=>`<div class="crow"><span><i class="dot" style="background:${cat(id).color}"></i>${esc(cat(id).name)}</span><span>${dur(m)} <small>${Math.round(m/all*100)}%</small></span><div class="cb"><i style="width:${m/cats[0][1]*100}%;background:${cat(id).color}"></i></div></div>`).join(''):'<span class="empty">Nothing logged in these 7 days.</span>'}</section></div>`;
 }
-function clearPoolDrop(){document.querySelectorAll('.plan-drop-ghost,.actual-drop-ghost').forEach(el=>el.remove())}
-function autoScrollDuringDrag(ev){
-  const edge=76,speed=14;
-  if(ev.clientY<edge)window.scrollBy(0,-speed);
-  else if(ev.clientY>window.innerHeight-edge)window.scrollBy(0,speed);
+function recents(){
+  const keys=Object.keys(db.actuals).sort().reverse().slice(0,30),m={};
+  keys.forEach(k=>itemsOf(k).forEach(a=>{const n=a.name.trim().toLowerCase();const r=m[n]||(m[n]={name:a.name.trim(),category:a.category,n:0});r.n++}));
+  return Object.values(m).sort((a,b)=>b.n-a.n).slice(0,8);
 }
-function movePoolDrag(ev){
-  if(!poolDrag||ev.pointerId!==poolDrag.pointerId)return;
-  if(poolDrag.pending){
-    if(Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)>8){
-      clearTimeout(poolDrag.holdTimer);poolDrag.pending=false;poolDrag.scrolling=true;suppressChipClickUntil=Date.now()+500;
-    }else return;
-  }
-  if(poolDrag.scrolling){window.scrollBy(0,poolDrag.lastY-ev.clientY);poolDrag.lastY=ev.clientY;return}
-  autoScrollDuringDrag(ev);
-  if(!poolDrag.active&&Math.hypot(ev.clientX-poolDrag.x,ev.clientY-poolDrag.y)<7)return;
-  poolDrag.active=true;poolDrag.chip.closest('.task-chip')?.classList.add('is-dragging');ev.preventDefault();updatePoolDrop(ev);
+let recentList=[];
+function openLog(id=null,pre={}){
+  editId=id;const ex=id?items().find(x=>x.id===id):null,its=items(),w=win(),isT=dateKey===today();
+  let s,e;
+  if(ex){s=mins(ex.start);e=mins(ex.end)}
+  else if(pre.start){s=mins(pre.start);e=mins(pre.end)}
+  else{s=its.length?Math.max(...its.map(x=>mins(x.end))):mins(w.wake);e=isT&&nowMin()>=s+5?nowMin():s+30}
+  s=Math.min(s,1434);e=Math.min(Math.max(e,s+5),1439);sel=ex?.category||'study';
+  recentList=ex?[]:recents();
+  $('mTitle').textContent=ex?'Edit entry':'Log activity';$('mDel').hidden=!ex;$('mDel').textContent='Delete entry';delArm=0;
+  $('mBody').innerHTML=`<label class="f">What did you do?<input id="fName" value="${esc(ex?.name||'')}" placeholder="e.g. DSP study, travel, YouTube" autocomplete="off"></label>
+  ${recentList.length?`<div class="recent">${recentList.map((r,i)=>`<button type="button" class="rchip" onclick="useRecent(${i})">${esc(r.name)}</button>`).join('')}</div>`:''}
+  <div class="f">Category<div class="cats">${CATS.map(c=>`<button type="button" class="cat ${c.id===sel?'on':''}" data-c="${c.id}" onclick="pickCat('${c.id}')"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div></div>
+  <div class="two"><label class="f">From<input id="fStart" type="time" step="300" value="${ts(s)}" oninput="tp()"></label><label class="f">To<input id="fEnd" type="time" step="300" value="${ts(e)}" oninput="tp()"></label></div>
+  <div class="quick">${[15,30,45,60,90,120].map(n=>`<button type="button" onclick="setDur(${n})">${dur(n)}</button>`).join('')}${isT?'<button type="button" onclick="endNow()">Now</button>':''}</div>
+  <div id="tprev" class="tprev"></div>
+  <label class="f">Note <span>(optional)</span><input id="fNote" value="${esc(ex?.note||'')}" placeholder="How it went, distractions, insight…" autocomplete="off"></label>`;
+  $('mBack').classList.add('open');tp();
+  if(!ex)setTimeout(()=>$('fName')?.focus(),60);
 }
-function endPoolDrag(ev){
-  document.removeEventListener('pointermove',movePoolDrag);document.removeEventListener('pointercancel',endPoolDrag);
-  if(!poolDrag||ev.pointerId!==poolDrag.pointerId){poolDrag=null;clearPoolDrop();return}
-  clearTimeout(poolDrag.holdTimer);
-  const moving=poolDrag.active,drop=moving?updatePoolDrop(ev):null,id=poolDrag.id,scrolled=poolDrag.scrolling;
-  poolDrag.chip.closest('.task-chip')?.classList.remove('is-dragging');clearPoolDrop();poolDrag=null;
-  if(scrolled){suppressChipClickUntil=Date.now()+500;return}
-  if(moving){
-    suppressChipClickUntil=Date.now()+400;
-    if(!drop){setStatus('Drop into an open time slot.','error');return}
-    if(drop.kind==='plan')scheduleTaskAt(id,drop.start);else placeActualTaskAt(id,drop.start);
-  }
+function pickCat(id){sel=id;document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('on',b.dataset.c===id))}
+function useRecent(i){const r=recentList[i];$('fName').value=r.name;pickCat(r.category)}
+function tp(){
+  const s=$('fStart').value,e=$('fEnd').value,el=$('tprev');
+  if(!s||!e||mins(e)<=mins(s)){el.className='tprev bad';el.textContent='End time must be after start time.';return}
+  const hit=items().find(x=>x.id!==editId&&mins(s)<mins(x.end)&&mins(e)>mins(x.start));
+  el.className='tprev'+(hit?' bad':'');el.textContent=`${fmt(s)} – ${fmt(e)} · ${dur(mins(e)-mins(s))}`+(hit?` · overlaps “${hit.name}”`:'');
 }
-function beginPlanDrag(ev,id){
-  if(ev.button!==undefined&&ev.button!==0)return;
-  const p=dayPlan(),t=p.items.find(x=>x.id===id);if(!t)return;
-  if(t.locked){setStatus('This task is locked. Unlock it in Edit before moving it.','error');return}
-  ev.preventDefault();
-  const edge=ev.target.closest('.resize-handle');
-  drag={id,edge:edge?(edge.classList.contains('top')?'top':'bottom'):'move',x:ev.clientX,y:ev.clientY,lastY:ev.clientY,start:minutes(t.start),end:minutes(t.end),moved:false,before:JSON.stringify(db),pending:ev.pointerType==='touch',scrolling:false};
-  if(drag.pending)drag.holdTimer=setTimeout(()=>{if(drag?.pending){drag.pending=false;drag.y=drag.lastY}},280);
-  document.addEventListener('pointermove',movePlanDrag,{passive:false});
-  document.addEventListener('pointerup',endPlanDrag,{once:true});
-  document.addEventListener('pointercancel',endPlanDrag,{once:true});
+function setDur(n){$('fEnd').value=ts(Math.min(1439,mins($('fStart').value)+n));tp()}
+function endNow(){$('fEnd').value=ts(nowMin());tp()}
+function closeM(){$('mBack').classList.remove('open')}
+function saveLog(){
+  const name=$('fName').value.trim(),s=$('fStart').value,e=$('fEnd').value,note=$('fNote').value.trim();
+  if(!name){toast('Add what you did first.','error');$('fName').focus();return}
+  if(!s||!e||mins(e)<=mins(s)){toast('End time must be after start time.','error');return}
+  const hit=items().find(x=>x.id!==editId&&mins(s)<mins(x.end)&&mins(e)>mins(x.start));
+  if(hit){toast(`Overlaps “${hit.name}” (${fmt(hit.start)} – ${fmt(hit.end)}).`,'error');return}
+  snap();const L=list(),i=L.findIndex(x=>x.id===editId),o={...(i>=0?L[i]:{}),id:editId||uid(),name,category:sel,start:s,end:e,note:note||undefined};
+  if(i>=0)L[i]=o;else L.push(o);
+  L.sort((a,b)=>mins(a.start)-mins(b.start));save();closeM();render();toast('Saved.','ok',true);
 }
-function movePlanDrag(ev){
-  if(!drag)return;
-  if(drag.pending){
-    if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>8){
-      clearTimeout(drag.holdTimer);drag.pending=false;drag.scrolling=true;suppressSegmentClickUntil=Date.now()+500;
-    }else return;
-  }
-  if(drag.scrolling){window.scrollBy(0,drag.lastY-ev.clientY);drag.lastY=ev.clientY;return}
-  autoScrollDuringDrag(ev);
-  const delta=Math.round(((ev.clientY-drag.y)/PX_PER_MIN)/5)*5;
-  if(Math.abs(delta)<5&&!drag.moved)return;
-  drag.moved=true;ev.preventDefault();
-  let start=drag.start,end=drag.end;
-  if(drag.edge==='move'){start+=delta;end+=delta}
-  else if(drag.edge==='top')start+=delta;
-  else end+=delta;
-  const p=dayPlan(),min=minutes(p.wake),max=minutes(p.bed);
-  if(drag.edge==='move'){if(start<min){end+=min-start;start=min}if(end>max){start-=end-max;end=max}}
-  start=Math.max(min,Math.round(start/5)*5);end=Math.min(max,Math.round(end/5)*5);
-  if(end<=start)return;
-  const t=p.items.find(x=>x.id===drag.id);if(!t)return;
-  const oldStart=t.start,oldEnd=t.end;t.start=timeStr(start);t.end=timeStr(end);
-  if(!validNoOverlap(t,p.items)){t.start=oldStart;t.end=oldEnd;return}
-  renderPlan();
+function delLog(){
+  if(!delArm){delArm=1;$('mDel').textContent='Tap again to delete';setTimeout(()=>{delArm=0;$('mDel').textContent='Delete entry'},3000);return}
+  snap();const L=list();db.actuals[dateKey].items=L.filter(x=>x.id!==editId);save();closeM();render();toast('Entry deleted.','ok',true);
 }
-function endPlanDrag(){
-  document.removeEventListener('pointermove',movePlanDrag);document.removeEventListener('pointercancel',endPlanDrag);
-  clearTimeout(drag?.holdTimer);
-  if(drag?.scrolling){drag=null;suppressSegmentClickUntil=Date.now()+500;return}
-  const moved=!!drag?.moved;
-  if(moved){pushUndoSnapshot(drag.before,'Move or resize task');persist();suppressSegmentClickUntil=Date.now()+350;setStatus('Plan updated.','ok');drag=null;renderPlan();return}
-  drag=null;
-}
-function shiftTasksAfter(cutoff,delta,ask=true){
-  const p=dayPlan(),moving=p.items.filter(t=>minutes(t.start)>=cutoff&&t.completed!==true&&!t.locked);
-  if(!moving.length){setStatus('No movable tasks remain after that time.','error');return false}
-  if(ask&&!confirm(`Shift ${moving.length} remaining task(s) by ${fmtDuration(delta)}? Locked tasks will stay fixed.`))return false;
-  const before=JSON.stringify(db),updates=moving.map(t=>({task:t,start:minutes(t.start)+delta,end:minutes(t.end)+delta}));
-  if(updates.some(x=>x.start<minutes(p.wake)||x.end>minutes(p.bed))){setStatus('Cannot shift: the new times would extend past bedtime.','error');return false}
-  const proposed=p.items.map(t=>{const u=updates.find(x=>x.task.id===t.id);return u?{...t,start:timeStr(u.start),end:timeStr(u.end)}:t});
-  for(let i=0;i<proposed.length;i++)for(let j=i+1;j<proposed.length;j++){
-    if(minutes(proposed[i].start)<minutes(proposed[j].end)&&minutes(proposed[i].end)>minutes(proposed[j].start)){
-      setStatus('Cannot shift: a fixed or other task would overlap. Unlock or move it first.','error');return false;
-    }
-  }
-  pushUndoSnapshot(before,'Shift remaining tasks');
-  updates.forEach(u=>{u.task.start=timeStr(u.start);u.task.end=timeStr(u.end)});
-  p.items.sort((a,b)=>minutes(a.start)-minutes(b.start));persist();renderPlan();setStatus(`Shifted ${moving.length} task(s). Locked tasks stayed fixed.`,'ok');return true;
-}
-function openSheet(title,html){
-  modalMode='sheet';modalId=null;modalExtra={};
-  document.getElementById('modalTitle').textContent=title;
-  document.getElementById('modalDelete').hidden=true;
-  document.getElementById('modal').classList.add('no-actions');
-  document.getElementById('modalFields').innerHTML=html;
-  document.getElementById('modalBack').classList.add('open');
-}
-function shiftRemainingFromNow(){
-  openSheet('Shift remaining tasks',`<p class="sheet-sub">Moves every unfinished task from now onward. Fixed tasks stay where they are.</p>
-    <div class="nudge-grid">${[15,30,45,60].map(n=>`<button type="button" onclick="applyShift(${n})">+${n} min</button>`).join('')}</div>
-    <button type="button" class="sheet-btn" onclick="closeModal()">Cancel</button>`);
-}
-function applyShift(n){
-  const now=new Date(),cutoff=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
-  closeModal();shiftTasksAfter(cutoff,n,false);
-}
-function quickDone(id){
-  const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
-  const wasDone=t.completed===true;
-  pushUndoSnapshot(JSON.stringify(db),wasDone?'Unmark task':'Mark task done');
-  t.completed=wasDone?null:true;
-  persist();renderReview();setStatus(wasDone?'Marked as not reviewed.':'Marked done.','ok');
-}
-function openOutcome(id){
-  const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
-  openSheet(t.name,`<p class="sheet-sub">${fmt(t.start)} – ${fmt(t.end)} · ${fmtDuration(duration(t.start,t.end))}</p>
-    <button type="button" class="sheet-btn good" onclick="closeModal();setOutcome('${t.id}',true)">✓&ensp;Done — record what happened</button>
-    <button type="button" class="sheet-btn" onclick="closeModal();setOutcome('${t.id}',false)">×&ensp;Not done</button>
-    <button type="button" class="sheet-btn" onclick="closeModal();setView('plan');openTask('${t.id}')">Edit planned task</button>
-    <button type="button" class="sheet-btn" onclick="closeModal()">Close</button>`);
-}
-function validNoOverlap(item,items){
-  return !items.some(o=>o.id!==item.id&&minutes(item.start)<minutes(o.end)&&minutes(item.end)>minutes(o.start));
-}
-function nextFreeStart(preferred,dur,items,latest){
-  let cursor=Math.max(minutes(dayPlan().wake),Math.ceil(preferred/5)*5);
-  const sorted=[...items].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  for(const item of sorted){
-    const s=minutes(item.start),e=minutes(item.end);
-    if(e<=cursor)continue;
-    if(cursor+dur<=s)break;
-    cursor=e;
-  }
-  if(cursor+dur>latest)return null;
-  return cursor;
-}
-function placeTask(id){
-  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
-  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
-  const start=nextFreeStart(minutes(p.wake),d,p.items,minutes(p.bed));
-  if(start===null){setStatus('No free slot left for this task.','error');return}
-  pushUndoSnapshot(JSON.stringify(db),'Place task');
-  p.items.push({id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(start),end:timeStr(start+d),completed:null});
-  persist();renderPlan();setStatus('Placed on the timeline.','ok');
-}
-function placeActualTask(id){
-  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
-  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
-  const start=nextFreeStart(minutes(p.wake),d,dayActual().items,minutes(p.bed));
-  if(start===null){setStatus('No free slot left for this activity.','error');return}
-  placeActualTaskAt(id,start);
-}
-function placeActualTaskAt(id,start){
-  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
-  const p=dayPlan(),actual=dayActual(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5);
-  const a=Math.round(start/5)*5,b=a+d;
-  const next={id:uid(),name:lib.name,category:lib.category,start:timeStr(a),end:timeStr(b)};
-  if(!validRange(next.start,next.end,p.wake,p.bed)||actual.items.some(x=>minutes(next.start)<minutes(x.end)&&minutes(next.end)>minutes(x.start))){setStatus('That actual time is already occupied.','error');return}
-  pushUndoSnapshot(JSON.stringify(db),'Add actual activity');
-  actual.items.push(next);actual.items.sort((x,y)=>minutes(x.start)-minutes(y.start));
-  persist();renderReview();setStatus('Added to actual activities.','ok');
-}
-function scheduleTaskAt(id,start){
-  const lib=db.tasks.find(t=>t.id===id);if(!lib)return;
-  const p=dayPlan(),d=Math.max(5,Math.round((Number(lib.duration)||30)/5)*5),s=Math.round(start/5)*5,e=s+d;
-  const next={id:uid(),libraryId:id,name:lib.name,category:lib.category,start:timeStr(s),end:timeStr(e),completed:null};
-  if(!validRange(next.start,next.end,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That spot is already occupied.','error');return}
-  pushUndoSnapshot(JSON.stringify(db),'Schedule task');
-  p.items.push(next);persist();renderPlan();setStatus('Task added to the timeline.','ok');
-}
-function unassignTask(id){
-  const p=dayPlan(),i=p.items.findIndex(t=>t.id===id);if(i<0)return;
-  const item=p.items[i];
-  if(!item.libraryId)db.tasks.push({id:uid(),name:item.name,category:item.category,duration:duration(item.start,item.end)});
-  p.items.splice(i,1);persist();renderPlan();
-}
-function deletePoolTask(id){
-  if(!confirm('Delete this reusable task?'))return;
-  db.tasks=db.tasks.filter(t=>t.id!==id);persist();renderPlan();
-}
-
-function openPoolTask(id=null){
-  modalMode='poolTask';modalId=id;
-  const task=id?db.tasks.find(t=>t.id===id):null;if(id&&!task)return;
-  const t=task||{name:'',category:(db.categories.find(c=>c.id==='essentials')||db.categories[0]).id,duration:30};
-  const presetDurations=[30,60,90,120],selectedDuration=Math.max(5,Number(t.duration)||30),isCustom=!presetDurations.includes(selectedDuration);
-  const cats=db.categories.map(c=>`<option value="${c.id}" ${t.category===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
-  document.getElementById('modalTitle').textContent=task?'Edit task':'New task';
-  document.getElementById('modalDelete').hidden=!task;
-  document.getElementById('modalFields').innerHTML=`
-    <label class="field full">Task name<input id="fName" value="${escapeHtml(t.name)}" placeholder="e.g. DSP study" autocomplete="off"></label>
-    <label class="field full">Category<select id="fCat">${cats}</select></label>
-    <div class="field full">Duration
-      <div class="duration-choices" role="group" aria-label="Task duration">
-        ${presetDurations.map(n=>`<button class="duration-chip ${!isCustom&&n===selectedDuration?'active':''}" type="button" data-duration="${n}" onclick="setPoolDuration(${n})">${n} min</button>`).join('')}
-        <button class="duration-chip ${isCustom?'active':''}" type="button" data-custom-duration onclick="showCustomDuration()">Custom</button>
-      </div>
-      <input id="fDuration" class="custom-duration" type="number" min="5" step="5" value="${selectedDuration}" ${isCustom?'':'hidden'} placeholder="Minutes">
-    </div>
-    <fieldset class="recurrence-field"><legend>Repeat on</legend><div class="recurrence-days">
-      ${WEEK.slice(1).concat(WEEK[0]).map(day=>`<label><input type="checkbox" data-rec-day value="${day}" ${(t.recurrenceDays||[]).includes(day)?'checked':''}> ${day.slice(0,3)}</label>`).join('')}
-    </div><small>Leave all days unchecked for a one-time task.</small></fieldset>`;
-  document.getElementById('modalBack').classList.add('open');
-  setTimeout(()=>document.getElementById('fName')?.focus(),40);
-}
-function setPoolDuration(value){
-  const input=document.getElementById('fDuration');input.value=value;input.hidden=true;
-  document.querySelectorAll('.duration-chip').forEach(button=>button.classList.toggle('active',Number(button.dataset.duration)===value));
-}
-function showCustomDuration(){
-  const input=document.getElementById('fDuration');input.hidden=false;
-  document.querySelectorAll('.duration-chip').forEach(button=>button.classList.toggle('active',button.hasAttribute('data-custom-duration')));
-  setTimeout(()=>input.focus(),0);
-}
-function shiftModalTime(delta){
-  const start=document.getElementById('fStart'),end=document.getElementById('fEnd');if(!start||!end)return;
-  const nextStart=minutes(start.value)+delta,nextEnd=minutes(end.value)+delta;
-  if(nextStart<0||nextEnd>1439){setStatus('That adjustment is outside the day.','error');return}
-  start.value=timeStr(nextStart);end.value=timeStr(nextEnd);
-  if(modalMode==='activity')updateActivityPreview(true);
-}
-
-/* Compact task editor */
-function openTask(id=null,preferredStart=null){
-  modalMode='task';modalId=id;
-  const p=dayPlan(),scheduled=id?p.items.find(x=>x.id===id):null;
-  if(id&&!scheduled)return;
-  const start=scheduled?minutes(scheduled.start):(preferredStart===null?nextFreeStart(minutes(p.wake),30,p.items,minutes(p.bed)):nextFreeStart(preferredStart,30,p.items,minutes(p.bed)));
-  if(start===null){setStatus('No free time slot is available.','error');return}
-  const t=scheduled||{name:'',category:db.categories[0].id,start:timeStr(start),end:timeStr(start+30)};
-  modalExtra={scheduled:!!scheduled};
-  document.getElementById('modalTitle').textContent=scheduled?'Edit planned task':'Add planned task';
-  document.getElementById('modalDelete').hidden=!scheduled;
-  const cats=db.categories.map(c=>`<option value="${c.id}" ${t?.category===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
-  document.getElementById('modalFields').innerHTML=`
-    <label class="field full">Task name<input id="fName" value="${escapeHtml(t?.name||'')}" placeholder="e.g. DSP study" autocomplete="off"></label>
-    <label class="field full">Category<select id="fCat">${cats}</select></label>
-    <label class="field">Start<input id="fStart" type="time" step="300" value="${t.start}"></label>
-    <label class="field">End<input id="fEnd" type="time" step="300" value="${t.end}"></label>
-    <div class="field full time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>
-    <label class="field full lock-field"><input id="fLocked" type="checkbox" ${t.locked?'checked':''}> Lock this task (fixed commitment)</label>`;
-  document.getElementById('modalBack').classList.add('open');
-  setTimeout(()=>document.getElementById('fName')?.focus(),40);
-}
-function openActivity(id=null,preferredStart=null,preset=null){
-  modalMode='activity';modalId=id;
-  const existing=id?dayActual().items.find(x=>x.id===id):null,p=dayPlan();
-  const selectedCategory=existing?.category||preset?.category||db.categories[0].id;
-  const cats=db.categories.map(c=>`<option value="${c.id}" ${selectedCategory===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
-  const defaultDuration=existing?duration(existing.start,existing.end):Math.max(5,Number(preset?.duration)||30);
-  let start=existing?minutes(existing.start):(preset?.start?minutes(preset.start):(preferredStart===null?nextFreeStart(minutes(p.wake),defaultDuration,dayActual().items,minutes(p.bed)):nextFreeStart(preferredStart,defaultDuration,dayActual().items,minutes(p.bed))));
-  if(start===null){setStatus('No free time slot available. Tap a different time.','error');return}
-  const end=existing?minutes(existing.end):(preset?.end?minutes(preset.end):start+defaultDuration);
-  modalExtra={existing:!!existing,defaultStart:start,plannedId:preset?.plannedId||existing?.plannedId||null};
-  document.getElementById('modalTitle').textContent=existing?'Edit activity':'Add actual activity';
-  document.getElementById('modalDelete').hidden=!existing;
-  document.getElementById('modalFields').innerHTML=`
-    <label class="field full">What did you do?<input id="fName" value="${escapeHtml(existing?.name||preset?.name||'')}" placeholder="e.g. DSP study, YouTube, travel" autocomplete="off"></label>
-    <label class="field full">Category<select id="fCat">${cats}</select></label>
-    <div class="modal-time"><div><strong id="timePreview">${fmt(timeStr(start))} – ${fmt(timeStr(end))}</strong><span id="durationPreview"> · ${fmtDuration(end-start)}</span></div><span>Auto-filled from timeline</span></div>
-    <label class="field full duration-select">Duration
-      <select id="fDuration" onchange="updateActivityPreview()">
-        ${[15,30,45,60,75,90,120,180].map(n=>`<option value="${n}" ${n===defaultDuration?'selected':''}>${fmtDuration(n)}</option>`).join('')}
-        ${![15,30,45,60,75,90,120,180].includes(defaultDuration)?`<option value="${defaultDuration}" selected>${fmtDuration(defaultDuration)}</option>`:''}
-      </select>
-    </label>
-    <details class="advanced-time"><summary>Adjust exact time</summary><div class="time-fields">
-      <label class="field">Start<input id="fStart" type="time" step="300" value="${timeStr(start)}" onchange="updateActivityPreview(true)"></label>
-      <label class="field">End<input id="fEnd" type="time" step="300" value="${timeStr(end)}" onchange="updateActivityPreview(true)"></label>
-    </div>
-      <div class="time-nudges"><span>Shift time</span><button type="button" onclick="shiftModalTime(-15)">−15 min</button><button type="button" onclick="shiftModalTime(-5)">−5 min</button><button type="button" onclick="shiftModalTime(5)">+5 min</button><button type="button" onclick="shiftModalTime(15)">+15 min</button></div>
-    </details>`;
-  document.getElementById('modalBack').classList.add('open');
-  setTimeout(()=>document.getElementById('fName')?.focus(),40);
-}
-function updateActivityPreview(manual=false){
-  const startInput=document.getElementById('fStart'),endInput=document.getElementById('fEnd'),dur=document.getElementById('fDuration');
-  if(manual&&startInput&&endInput){
-    const s=minutes(startInput.value),e=minutes(endInput.value);
-    if(e>s)dur.value=String(e-s);
-  }else if(startInput&&endInput){
-    const s=minutes(startInput.value),d=Number(dur.value)||30;
-    endInput.value=timeStr(s+d);
-  }
-  const s=startInput?startInput.value:timeStr(modalExtra.defaultStart),e=endInput?endInput.value:timeStr(minutes(s)+Number(dur.value||30));
-  document.getElementById('timePreview').textContent=`${fmt(s)} – ${fmt(e)}`;
-  document.getElementById('durationPreview').textContent=` · ${fmtDuration(duration(s,e))}`;
-}
-function openBreak(preferredStart=null){
-  openActivity(null,preferredStart,{name:'Break',category:'rest',duration:15});
-}
-function openActivityFromNow(){
-  const now=new Date(),current=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
-  const p=dayPlan(),start=Math.max(minutes(p.wake),current);
-  if(start>=minutes(p.bed)){setStatus('Current time is outside your wake-up / bedtime window.','error');return}
-  openActivity(null,start,{duration:30});
-}
-function openPlannedActivity(id){
-  const planned=dayPlan().items.find(t=>t.id===id);if(!planned)return;
-  const actual=dayActual().items.find(a=>a.plannedId===id);
-  if(actual){openActivity(actual.id);return}
-  openActivity(null,minutes(planned.start),{name:planned.name,category:planned.category,start:planned.start,end:planned.end,plannedId:id});
-}
-function closeModal(){document.getElementById('modalBack').classList.remove('open');document.getElementById('modal').classList.remove('no-actions');modalMode=null;modalId=null}
-function deleteFromModal(){
-  if(modalMode==='task'){
-    if(modalExtra.scheduled){dayPlan().items=dayPlan().items.filter(t=>t.id!==modalId);persist();closeModal();renderPlan();setStatus('Task deleted from this day.','ok');return}
-  }else if(modalMode==='poolTask'){
-    db.tasks=db.tasks.filter(t=>t.id!==modalId);persist();closeModal();render();setStatus('Task deleted.','ok');return
-  }else if(modalMode==='activity'){dayActual().items=dayActual().items.filter(a=>a.id!==modalId);persist();closeModal();renderReview()}
-  if(document.getElementById('modalBack').classList.contains('open'))closeModal();
-}
-function saveModal(){
-  const name=document.getElementById('fName').value.trim(),category=document.getElementById('fCat').value;
-  if(!name){setStatus('Add a name first.','error');document.getElementById('fName').focus();return}
-  const p=dayPlan();
-  if(modalMode==='poolTask'){
-    const d=Math.max(5,Math.round((Number(document.getElementById('fDuration').value)||30)/5)*5);
-    const recurrenceDays=[...document.querySelectorAll('[data-rec-day]:checked')].map(el=>el.value);
-    const existing=db.tasks.find(t=>t.id===modalId);
-    if(existing)Object.assign(existing,{name,category,duration:d,recurrenceDays});else db.tasks.push({id:uid(),name,category,duration:d,recurrenceDays});
-  }else if(modalMode==='task'){
-    const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
-    const existing=p.items.find(x=>x.id===modalId),next={id:modalId||uid(),name,category,start:s,end:e,completed:existing?.completed??null,locked:document.getElementById('fLocked').checked,libraryId:existing?.libraryId};
-    if(!validRange(s,e,p.wake,p.bed)||!validNoOverlap(next,p.items)){setStatus('That time is outside your day or overlaps another task.','error');return}
-    pushUndoSnapshot(JSON.stringify(db),existing?'Edit planned task':'Add planned task');
-    if(existing)Object.assign(existing,next);else p.items.push(next);
-  }else if(modalMode==='activity'){
-    const s=document.getElementById('fStart').value,e=document.getElementById('fEnd').value;
-    const next={id:modalId||uid(),name,category,start:s,end:e};
-    if(modalExtra.plannedId)next.plannedId=modalExtra.plannedId;
-    const actual=dayActual();
-    if(!validRange(s,e,p.wake,p.bed)){setStatus('Check the activity time and your wake-up / bedtime.','error');return}
-    if(actual.items.some(x=>x.id!==modalId&&minutes(s)<minutes(x.end)&&minutes(e)>minutes(x.start))){setStatus('This overlaps another recorded activity.','error');return}
-    pushUndoSnapshot(JSON.stringify(db),modalId?'Edit actual activity':'Add actual activity');
-    if(modalId){const ix=actual.items.findIndex(x=>x.id===modalId);if(ix>=0)actual.items[ix]=next}
-    else actual.items.push(next);
-    actual.items.sort((a,b)=>minutes(a.start)-minutes(b.start));
-    if(modalExtra.plannedId){const planned=p.items.find(t=>t.id===modalExtra.plannedId);if(planned)planned.completed=true}
-  }
-  persist();closeModal();render();setStatus('Saved on this device.','ok');
-}
-function validRange(s,e,wake,bed){return !!s&&!!e&&minutes(e)>minutes(s)&&minutes(s)>=minutes(wake)&&minutes(e)<=minutes(bed)}
-function renderReview(){
-  const p=dayPlan(),a=dayActual(),items=[...a.items].sort((x,y)=>minutes(x.start)-minutes(y.start));
-  renderTaskChips();
-  const done=p.items.filter(t=>t.completed===true).length;
-  const incomplete=p.items.filter(t=>t.completed===false).length;
-  const unreviewed=p.items.filter(t=>t.completed!==true&&t.completed!==false).length;
-  const total=p.items.length;
-  document.getElementById('plannedCount').textContent=total;
-  document.getElementById('doneCount').textContent=done;
-  document.getElementById('incompleteCount').textContent=incomplete;
-  document.getElementById('unreviewedCount').textContent=unreviewed;
-  renderVerticalTimeline(items,p,p.items);
-  renderCategoryTotals(items);
-}
-function renderVerticalTimeline(items,p,plannedItems){
-  const start=minutes(p.wake),end=minutes(p.bed),span=end-start,height=span*PX_PER_MIN;
-  const timeline=document.getElementById('actualTimeline'),marks=document.getElementById('hourMarks'),blocks=document.getElementById('actualBlocks');
-  timeline.style.height=height+'px';marks.innerHTML='';blocks.innerHTML='';
-  document.getElementById('reviewRange').textContent=`${fmt(p.wake)} to ${fmt(p.bed)}`;
-  const firstHour=Math.ceil(start/60)*60;
-  for(let m=firstHour;m<=end;m+=60){
-    const top=(m-start)*PX_PER_MIN,label=document.createElement('div'),line=document.createElement('div');
-    label.className='hour-label';label.style.top=top+'px';label.textContent=hourLabel(m);
-    line.className='hour-line';line.style.top=top+'px';
-    marks.appendChild(label);marks.appendChild(line);
-  }
-  const ps=[...plannedItems].sort((a,b)=>minutes(a.start)-minutes(b.start));
-  ps.forEach((t,i)=>{
-    const s=minutes(t.start),e=minutes(t.end),c=cat(t.category),block=document.createElement('div');
-    const h=blockH(s,e,i<ps.length-1?minutes(ps[i+1].start):end);
-    block.setAttribute('role','button');block.tabIndex=0;block.className='planned-block'+(t.completed===true?' is-done':'')+(t.completed===false?' is-not-done':'')+(h<40?' is-tiny':'');
-    block.style.top=((s-start)*PX_PER_MIN)+'px';block.style.height=h+'px';block.style.borderLeftColor=c.color;
-    const st=t.completed===true?'done':t.completed===false?'missed':'open';
-    block.setAttribute('aria-label',`${t.name}, ${fmt(t.start)} to ${fmt(t.end)}. Tap for options`);
-    block.innerHTML=`<strong>${escapeHtml(t.name)}</strong><small>${fmt(t.start)} – ${fmt(t.end)}</small><button type="button" class="pb-check ${st}" aria-pressed="${t.completed===true}" aria-label="${t.completed===true?'Unmark':'Mark'} ${escapeHtml(t.name)} as done"><i>${st==='done'?'✓':st==='missed'?'×':''}</i></button>`;
-    block.querySelector('.pb-check').addEventListener('click',ev=>{ev.stopPropagation();quickDone(t.id)});
-    block.addEventListener('click',ev=>{ev.stopPropagation();openOutcome(t.id)});
-    block.addEventListener('keydown',ev=>{if(ev.target===block&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openOutcome(t.id)}});
-    blocks.appendChild(block);
-  });
-  items.forEach((a,i)=>{
-    const s=minutes(a.start),e=minutes(a.end),c=cat(a.category),block=document.createElement('button');
-    const h=blockH(s,e,i<items.length-1?minutes(items[i+1].start):end);
-    block.type='button';block.className='actual-block'+(h<40?' is-tiny':'');block.style.top=((s-start)*PX_PER_MIN)+'px';
-    block.style.height=h+'px';block.style.background=c.color+'55';block.style.borderLeftColor=c.color;
-    block.innerHTML=`<strong>${escapeHtml(a.name)}</strong><small>${fmt(a.start)} – ${fmt(a.end)} · ${escapeHtml(c.name)}</small>`;
-    block.addEventListener('click',ev=>{ev.stopPropagation();openActivity(a.id)});
-    blocks.appendChild(block);
-  });
-  nowLine(blocks,start,end);
-  const empty=document.getElementById('timelineEmptyNote');empty.style.display=items.length?'none':'block';
-  timeline.onclick=ev=>{
-    if(ev.target.closest('.actual-block,.planned-block'))return;
-    const rect=timeline.getBoundingClientRect(),offset=Math.max(0,Math.min(span,(ev.clientY-rect.top)));
-    const chosen=Math.max(start,Math.min(end-5,Math.round((start+offset/PX_PER_MIN)/5)*5));
-    openActivity(null,chosen);
-  };
-}
-function carryNotDoneToTomorrow(){
-  const source=dayPlan(),pending=source.items.filter(t=>t.completed===false&&!t.carriedTo);
-  if(!pending.length){setStatus('No tasks marked Not done are waiting to carry.','error');return}
-  const tomorrow=new Date(parseDate(dateKey));tomorrow.setDate(tomorrow.getDate()+1);
-  const key=localDate(tomorrow),day=WEEK[tomorrow.getDay()];
-  let target=db.plans[key];
-  if(!target){const tpl=db.templates[day];target=tpl?JSON.parse(JSON.stringify(tpl)):{wake:source.wake,bed:source.bed,items:[]};target.items=(target.items||[]).map(t=>({...t,id:uid(),completed:null}));db.plans[key]=target}
-  target.wake=target.wake||source.wake;target.bed=target.bed||source.bed;target.items=target.items||[];
-  const before=JSON.stringify(db),moved=[],pool=[];
-  pending.forEach(t=>{
-    const dur=duration(t.start,t.end),start=findFreeSlotForPlan(target,dur);
-    if(start===null){pool.push(t);return}
-    target.items.push({id:uid(),libraryId:t.libraryId||null,name:t.name,category:t.category,start:timeStr(start),end:timeStr(start+dur),completed:null,carriedFrom:dateKey,locked:false});
-    t.carriedTo=key;moved.push(t.name);
-  });
-  if(pool.length)pool.forEach(t=>{
-    if(!db.tasks.some(x=>x.id===t.libraryId)&&!db.tasks.some(x=>x.name===t.name&&x.category===t.category))
-      db.tasks.push({id:uid(),name:t.name,category:t.category,duration:duration(t.start,t.end)});
-    t.carriedTo='pool:'+key;
-  });
-  if(!moved.length&&!pool.length){setStatus('Nothing could be carried forward.','error');return}
-  pushUndoSnapshot(before,'Carry tasks forward');target.items.sort((a,b)=>minutes(a.start)-minutes(b.start));persist();render();
-  setStatus(`Carried ${moved.length} task(s) into ${day}; ${pool.length} returned to the Task Pool.`,'ok');
-}
-function renderCategoryTotals(items){
-  const totals={};items.forEach(a=>totals[a.category]=(totals[a.category]||0)+duration(a.start,a.end));
-  const el=document.getElementById('categoryTotals');
-  el.innerHTML=Object.keys(totals).length?Object.entries(totals).map(([id,n])=>`<span class="pill"><i class="dot" style="background:${cat(id).color}"></i>${escapeHtml(cat(id).name)} <b>${fmtDuration(n)}</b></span>`).join(''):'<span class="subtle">Nothing recorded yet.</span>';
-}
-function setOutcome(id,value){
-  const t=dayPlan().items.find(x=>x.id===id);if(!t)return;
-  if(!value){
-    pushUndoSnapshot(JSON.stringify(db),'Mark task not done');
-    t.completed=false;
-    // Remove only an auto-created mirror; preserve manually recorded actual work;
-    dayActual().items=dayActual().items.filter(a=>!(a.plannedId===id&&a.fromPlanOutcome));
-    persist();renderReview();setStatus('Marked not done.','ok');return;
-  }
-  // A Done decision must not imply the task happened at its planned time.
-  const linked=dayActual().items.find(a=>a.plannedId===id);
-  if(linked){pushUndoSnapshot(JSON.stringify(db),'Mark task done');t.completed=true;persist();renderReview();setStatus('Linked actual activity marked done.','ok');return;}
-  openActivity(null,minutes(t.start),{
-    name:t.name,category:t.category,start:t.start,end:t.end,plannedId:id
-  });
-}
-function saveTemplate(){
-  const day=document.getElementById('templateDay').value,p=dayPlan();
-  db.templates[day]={wake:p.wake,bed:p.bed,items:p.items.map(t=>({...t,id:uid(),completed:null}))};
-  persist();setStatus(`${day} template saved.`,'ok');
-}
-function applyTemplate(){
-  const day=document.getElementById('templateDay').value,t=db.templates[day];
-  if(!t){setStatus(`No ${day} template saved yet.`,'error');return}
-  if(!confirm(`Apply the ${day} template to ${dateKey}? This replaces the current day's plan.`))return;
-  db.plans[dateKey]={wake:t.wake,bed:t.bed,items:t.items.map(x=>({...x,id:uid(),completed:null}))};
-  persist();render();setStatus('Template applied.','ok');
-}
-function saveEndpoint(){
-  db.endpoint=document.getElementById('endpoint').value.trim();persist();setStatus('Sheets URL saved on this device.','ok');
-}
-function uploadDay(){
-  const url=db.endpoint||document.getElementById('endpoint').value.trim();
-  if(!url){setStatus('Add your Apps Script Web App URL in Google Sheets connection first.','error');return}
-  const p=dayPlan(),a=dayActual(),done=p.items.filter(t=>t.completed===true).length,total=p.items.length;
-  const payload={
-    action:'syncDay',date:dateKey,wake:p.wake,bed:p.bed,categories:db.categories,
-    plannedTasks:p.items.map(t=>({id:t.id,name:t.name,category:t.category,start:t.start,end:t.end,completed:t.completed})),
-    actualActivities:a.items.map(t=>({id:t.id,name:t.name,category:t.category,start:t.start,end:t.end})),
-    summary:{planned:total,completed:done,incomplete:p.items.filter(t=>t.completed===false).length,completionPercent:total?Math.round(done/total*100):null}
-  };
-  setStatus('Uploading…');
+function saveEndpoint(){db.endpoint=$('endpoint').value.trim();save();toast('Sheets URL saved on this device.','ok')}
+function upload(){
+  const url=db.endpoint||$('endpoint').value.trim();
+  if(!url){$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'});toast('Add your Apps Script URL in Settings first.','error');return}
+  const w=win(),sig=sigOf(dateKey),k=dateKey,btn=$('uploadBtn');
+  const payload={action:'syncDay',date:k,wake:w.wake,bed:w.bed,categories:CATS,plannedTasks:[],
+    actualActivities:itemsOf(k).map(({id,name,category,start,end,note})=>({id,name,category,start,end,note:note||''})),
+    summary:{planned:0,completed:0,incomplete:0,completionPercent:null}};
+  btn.disabled=true;btn.textContent='Uploading…';
   fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
-    .then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()})
-    .then(res=>{if(!res.ok)throw new Error(res.error||'The script rejected the upload.');setStatus(`Uploaded ${dateKey}.`,'ok')})
-    .catch(err=>setStatus(`Upload failed: ${err.message}. Your local record is safe; retry when connected.`,'error'));
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(res=>{if(!res.ok)throw new Error(res.error||'The script rejected the upload.');db.uploads[k]={at:Date.now(),sig};save();toast('Uploaded '+k+'.','ok')})
+    .catch(err=>toast('Upload failed: '+err.message+'. Your entries are safe on this device; retry when online.','error'))
+    .finally(()=>{btn.disabled=false;render()});
 }
-
-// Swipe horizontally through the main content to switch Plan / Review.
-// Ignore controls and timeline/drag surfaces so their own touch interactions stay intact.
-(function enableViewSwipe(){
-  let start=null;
-  const ignored='button,a,input,select,textarea,[contenteditable="true"],.modal,.modal-back,.timeline-shell,.review-timeline-shell,.plan-lane,.segment,.task-chip,.planned-block,.actual-block,[data-no-view-swipe]';
-  document.addEventListener('touchstart',ev=>{
-    if(ev.touches.length!==1||ev.target.closest(ignored)){start=null;return}
-    const t=ev.touches[0];
-    start={x:t.clientX,y:t.clientY};
-  },{passive:true});
-  document.addEventListener('touchend',ev=>{
-    if(!start||ev.changedTouches.length!==1){start=null;return}
-    const t=ev.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
-    start=null;
-    if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.35)return;
-    if(view==='plan'&&dx<0)setView('review');
-    else if(view==='review'&&dx>0)setView('plan');
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{start=null},{passive:true});
-})();
-
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modalBack').classList.contains('open'))closeModal()});
-document.getElementById('endpoint').value=db.endpoint||'';
+function exportData(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+  a.download='dayline-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded.','ok');
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||typeof x!=='object'||!x.actuals)throw 0;
+    if(!confirm('Replace everything on this device with this backup?'))return;
+    localStorage.setItem(KEY,JSON.stringify(x));db=load();render();toast('Backup restored.','ok')}catch(e){toast('That file is not a Dayline backup.','error')}inp.value=''};
+  r.readAsText(f);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('mBack').classList.contains('open'))render()});
+setInterval(()=>{if(!document.hidden&&!$('mBack').classList.contains('open')&&document.activeElement.tagName!=='TEXTAREA')render()},60000);
 render();
-requestAnimationFrame(()=>{const l=document.querySelector('.now-line');if(l)window.scrollTo({top:Math.max(0,l.getBoundingClientRect().top+scrollY-220)})});
 </script>
 </body>
 </html>
